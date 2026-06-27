@@ -1,0 +1,1321 @@
+
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Français – Principiants</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{
+  --sons:#ea580c;--sons-cl:#fff7ed;
+  --vocab:#1d4ed8;--vocab-cl:#eff6ff;
+  --nb:#7c3aed;--nb-cl:#f5f3ff;
+  --col:#be185d;--col-cl:#fdf2f8;
+  --dial:#0f766e;--dial-cl:#f0fdfa;
+  --ex:#166534;--ex-cl:#f0fdf4;
+  --gr:#f3f4f6;--gd:#374151;
+  --sh:0 2px 10px rgba(0,0,0,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eef2ff;color:var(--gd)}
+header{background:linear-gradient(135deg,#1a56db,#3b82f6);color:#fff;text-align:center;padding:1.8rem 1rem 1.4rem;box-shadow:var(--sh)}
+header h1{font-size:1.85rem;font-weight:800}
+header p{opacity:.85;margin-top:.35rem;font-size:.95rem}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.55rem;padding:.9rem 1rem;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);position:sticky;top:0;z-index:100}
+nav button{background:#eff6ff;color:#1d4ed8;border:2px solid transparent;border-radius:2rem;padding:.38rem .95rem;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s}
+nav button:hover,nav button.active{background:#1d4ed8;color:#fff}
+main{max-width:860px;margin:1.6rem auto;padding:0 1rem 3rem}
+.sit{display:none;animation:fi .3s ease}.sit.active{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sh{display:flex;align-items:center;gap:.9rem;background:#fff;border-radius:1.1rem;padding:1.1rem 1.5rem;margin-bottom:1.1rem;box-shadow:var(--sh);border-left:6px solid #1d4ed8}
+.sh-em{font-size:2.5rem}.sh h2{font-size:1.3rem;color:#1d4ed8;font-weight:800}
+.sh p{color:#6b7280;font-size:.88rem;margin-top:.18rem}
+.bdg{margin-left:auto;background:#eff6ff;color:#1d4ed8;border-radius:1rem;padding:.18rem .75rem;font-size:.75rem;font-weight:700;white-space:nowrap}
+
+/* Blocs */
+.b{border-radius:.95rem;padding:1.1rem 1.4rem;margin-bottom:1.1rem;box-shadow:var(--sh)}
+.bs{background:var(--sons-cl);border-left:4px solid var(--sons)}
+.bv{background:var(--vocab-cl);border-left:4px solid var(--vocab)}
+.bn{background:var(--nb-cl);border-left:4px solid var(--nb)}
+.bc{background:var(--col-cl);border-left:4px solid var(--col)}
+.bd{background:var(--dial-cl);border-left:4px solid var(--dial)}
+.be{background:#fff;border-left:4px solid var(--ex);border-radius:.95rem;padding:1.1rem 1.4rem;margin-bottom:1.1rem;box-shadow:var(--sh)}
+.bt{display:flex;align-items:center;gap:.45rem;font-weight:800;font-size:.97rem;margin-bottom:.85rem}
+.bs .bt{color:var(--sons)}.bv .bt{color:var(--vocab)}.bn .bt{color:var(--nb)}
+.bc .bt{color:var(--col)}.bd .bt{color:var(--dial)}.be .bt{color:var(--ex)}
+
+/* Speak button */
+.sp{background:none;border:1px solid currentColor;border-radius:.4rem;cursor:pointer;font-size:.85rem;padding:.05rem .3rem;opacity:.55;transition:opacity .2s;margin-left:.3rem;vertical-align:middle}
+.sp:hover{opacity:1}.sp.playing{opacity:1;background:#fef9c3}
+
+/* Sound cards */
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.65rem}
+.sc{background:#fff;border-radius:.8rem;padding:.85rem 1rem;border:2px solid #fed7aa;cursor:pointer;transition:all .18s}
+.sc:hover{border-color:var(--sons);transform:translateY(-2px)}
+.sc .sl{font-size:1.5rem;font-weight:900;color:var(--sons);letter-spacing:2px}
+.sc .st{font-size:.82rem;color:#6b7280;margin-top:.3rem;display:none;line-height:1.45}
+.sc .se{font-size:.85rem;color:var(--sons);font-weight:700;margin-top:.35rem;display:none}
+.sc.open .st,.sc.open .se{display:block}
+.hint{text-align:center;font-size:.78rem;color:#9ca3af;margin-top:.4rem}
+
+/* Vocab cards */
+.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:.65rem}
+.vc{background:#fff;border-radius:.8rem;padding:.7rem .95rem;cursor:pointer;border:2px solid #bfdbfe;transition:all .18s;text-align:center}
+.vc:hover{border-color:var(--vocab);transform:translateY(-2px)}
+.vc .vf{font-size:.97rem;font-weight:800;color:var(--vocab)}
+.vc .vp{font-size:.75rem;color:var(--sons);font-style:italic;margin-top:.15rem}
+.vc .vca{font-size:.83rem;color:#4b5563;margin-top:.18rem;display:none}
+.vc.open .vca{display:block}
+
+/* Number cards */
+.ng{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
+.nc{background:#fff;border-radius:.7rem;padding:.55rem .3rem;text-align:center;border:2px solid #ddd6fe;cursor:pointer;transition:all .18s}
+.nc:hover{border-color:var(--nb)}
+.nc .nn{font-size:1rem;font-weight:800;color:var(--nb)}
+.nc .nm{font-size:.7rem;color:#6b7280;margin-top:.12rem}
+.nc .np{font-size:.65rem;color:var(--sons);font-style:italic;display:none;margin-top:.1rem}
+.nc.open .np{display:block}
+
+/* Color cards */
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:.55rem}
+.cc{border-radius:.8rem;padding:.65rem .4rem;text-align:center;border:2px solid #fbcfe8;cursor:pointer;transition:all .18s;background:#fff}
+.cc:hover{transform:translateY(-2px)}
+.cc .csw{width:32px;height:32px;border-radius:50%;margin:0 auto .3rem;border:2px solid rgba(0,0,0,.12)}
+.cc .cf{font-size:.85rem;font-weight:700}
+.cc .cp{font-size:.7rem;color:var(--sons);font-style:italic;display:none}
+.cc .cca{font-size:.75rem;color:#6b7280;display:none}
+.cc.open .cp,.cc.open .cca{display:block}
+
+/* Dialogue layers */
+.ltabs{display:flex;gap:.45rem;margin-bottom:.8rem;flex-wrap:wrap}
+.lt{background:#e6fffa;border:2px solid #99f6e4;border-radius:2rem;padding:.28rem .8rem;font-size:.8rem;font-weight:700;cursor:pointer;color:var(--dial);transition:all .18s}
+.lt.active{background:var(--dial);color:#fff;border-color:var(--dial)}
+.lc{display:none}.lc.active{display:block}
+.ll{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#9ca3af;margin-bottom:.55rem}
+.dg{display:flex;flex-direction:column;gap:.75rem}
+.bw{display:flex;align-items:flex-start;gap:.55rem}
+.bw.r{flex-direction:row-reverse}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;background:#e0f2fe}
+.bw.r .av{background:#fce7f3}
+.bb{background:#e0f2fe;border-radius:1rem 1rem 1rem .2rem;padding:.55rem .85rem;max-width:78%}
+.bw.r .bb{background:#fce7f3;border-radius:1rem 1rem .2rem 1rem}
+.bb .who{font-size:.7rem;font-weight:700;color:#9ca3af;margin-bottom:.12rem}
+.bb .tx{font-size:.93rem;line-height:1.5}
+.bb .pr{font-size:.73rem;color:var(--sons);font-style:italic;margin-top:.12rem}
+.bb .tr{font-size:.76rem;color:#9ca3af;margin-top:.12rem;font-style:italic}
+
+/* Exercises */
+.ex{margin-bottom:1rem}
+.ext{font-weight:700;font-size:.92rem;margin-bottom:.55rem}
+.exn{display:inline-block;background:var(--ex);color:#fff;border-radius:50%;width:20px;height:20px;font-size:.72rem;text-align:center;line-height:20px;margin-right:.32rem}
+.ops{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.32rem}
+.op{background:var(--gr);border:2px solid #e5e7eb;border-radius:.5rem;padding:.38rem .8rem;cursor:pointer;font-size:.9rem;transition:all .18s}
+.op:hover{border-color:var(--vocab);background:var(--vocab-cl)}
+.op.ok{background:#dcfce7;border-color:#16a34a;color:#166534;font-weight:700}
+.op.ko{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.fr{font-size:.95rem;line-height:2.3}
+.bi{border:none;border-bottom:2px solid var(--vocab);background:transparent;font-size:.95rem;width:100px;text-align:center;outline:none;padding:.1rem .25rem;color:var(--gd)}
+.bi.ok{border-color:#16a34a;color:#166534;background:#dcfce7;border-radius:.3rem}
+.bi.ko{border-color:#dc2626;color:#991b1b;background:#fee2e2;border-radius:.3rem}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.mc{display:flex;flex-direction:column;gap:.42rem}
+.mi{background:var(--gr);border:2px solid #e5e7eb;border-radius:.5rem;padding:.42rem .8rem;cursor:pointer;font-size:.87rem;transition:all .18s;text-align:center}
+.mi:hover{border-color:var(--vocab);background:var(--vocab-cl)}
+.mi.sel{background:var(--vocab);color:#fff;border-color:var(--vocab)}
+.mi.mok{background:#dcfce7;border-color:#16a34a;color:#166534;font-weight:700;pointer-events:none}
+.mi.mko{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.bok{background:var(--ex);color:#fff;border:none;border-radius:.5rem;padding:.45rem 1.2rem;font-size:.9rem;font-weight:700;cursor:pointer;margin-top:.6rem}
+.bok:hover{background:#14532d}
+.brs{background:var(--gr);color:var(--gd);border:none;border-radius:.5rem;padding:.45rem .9rem;font-size:.85rem;cursor:pointer;margin-top:.6rem;margin-left:.38rem}
+.fb{font-size:.88rem;font-weight:700;margin-top:.45rem;min-height:1.2rem}
+.fb.ok{color:#166534}.fb.ko{color:#991b1b}
+hr.s{border:none;border-top:1px solid #e5e7eb;margin:.9rem 0}
+/* drag */
+.dp{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.55rem}
+.di{background:var(--vocab-cl);border:2px solid #bfdbfe;border-radius:.5rem;padding:.3rem .75rem;cursor:grab;font-size:.9rem;font-weight:700;color:var(--vocab);user-select:none}
+.di.used{opacity:.3;pointer-events:none}
+.dz{background:var(--gr);border:2px dashed #d1d5db;border-radius:.7rem;min-height:42px;padding:.45rem .7rem;display:flex;flex-wrap:wrap;gap:.38rem}
+.dz.over{background:var(--vocab-cl);border-color:var(--vocab)}
+.dch{background:var(--vocab-cl);border:2px solid #bfdbfe;border-radius:.5rem;padding:.28rem .7rem;font-size:.88rem;font-weight:700;color:var(--vocab);cursor:pointer}
+/* Lock overlay */
+.lock-ov{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(243,244,246,.94);border-radius:1rem;display:flex;align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(3px)}
+.lock-box{text-align:center;padding:2rem;max-width:280px}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes slideUp{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}
+/* PDF panel */
+#pdf-panel{background:#fff;border-radius:1rem;padding:.85rem 1.4rem;margin-bottom:1.1rem;box-shadow:var(--sh);display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+#pdf-panel label{font-size:.85rem;font-weight:700;color:#374151;white-space:nowrap}
+#nom-alumne{border:2px solid #e5e7eb;border-radius:.5rem;padding:.38rem .75rem;font-size:.9rem;outline:none;flex:1;min-width:140px;max-width:220px;transition:border-color .2s}
+#nom-alumne:focus{border-color:#1d4ed8}
+.btn-pdf{background:#1d4ed8;color:#fff;border:none;border-radius:.55rem;padding:.48rem 1.1rem;font-size:.88rem;font-weight:700;cursor:pointer;white-space:nowrap;margin-left:auto}
+.btn-pdf:hover{background:#1e40af}
+/* Word bank hint */
+.wb-hint{background:#fef9c3;border:1px solid #fde68a;border-radius:.5rem;padding:.35rem .8rem;font-size:.82rem;color:#92400e;margin-top:.4rem;display:none}
+.wb-hint.visible{display:block}
+.btn-hint{background:#fef9c3;color:#92400e;border:1px solid #fde68a;border-radius:.5rem;padding:.3rem .75rem;font-size:.8rem;cursor:pointer;margin-top:.5rem}
+.btn-hint:hover{background:#fde68a}
+@media(max-width:580px){
+  header h1{font-size:1.35rem}.sh{flex-direction:column;text-align:center}.bdg{margin-left:0}
+  .ng{grid-template-columns:repeat(4,1fr)}.mg{grid-template-columns:1fr}
+}
+
+/* Verb tables */
+.vg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.8rem;margin-top:.3rem}
+.vcard{background:#fff;border-radius:.9rem;padding:.9rem 1.1rem;border:2px solid #c7d2fe}
+.vname{font-size:1rem;font-weight:900;color:var(--dial);margin-bottom:.15rem}
+.vmean{font-size:.76rem;color:#6b7280;margin-bottom:.45rem;font-style:italic}
+.vtab{width:100%;border-collapse:collapse;font-size:.82rem}
+.vtab td{padding:.22rem .5rem;border-bottom:1px solid #e5e7eb}
+.vtab td:first-child{color:#6b7280;width:42%}
+.vtab td:last-child{font-weight:700;color:var(--dial)}
+.vtab tr:last-child td{border-bottom:none}
+/* Number table */
+.ntab{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:.4rem}
+.ntab th{background:var(--nb);color:#fff;padding:.3rem .6rem;text-align:left;font-size:.8rem}
+.ntab td{padding:.28rem .6rem;border-bottom:1px solid #e5e7eb}
+.ntab td:first-child{font-weight:800;color:var(--nb);width:18%}
+.ntab td:nth-child(2){color:#374151}
+.ntab td:last-child{font-style:italic;color:var(--sons);font-size:.78rem}
+.ntab tr:nth-child(even) td{background:#fafafa}
+/* Resource links */
+.rlink{display:flex;align-items:center;gap:.75rem;padding:.55rem .9rem;background:#fff;border-radius:.7rem;border:1px solid #e5e7eb;text-decoration:none;color:inherit;margin-bottom:.42rem;transition:all .18s}
+.rlink:hover{border-color:#3b82f6;background:#eff6ff;transform:translateX(3px)}
+.rlink .ri{font-size:1.5rem;flex-shrink:0}
+.rlink .rt{font-size:.88rem;font-weight:700;color:#1d4ed8;display:block}
+.rlink .rd{font-size:.76rem;color:#6b7280}
+/* Compact alpha cards */
+.sg-alpha{display:grid;grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:.45rem}
+.sg-alpha .sc{padding:.6rem .5rem;text-align:center;border-color:#bfdbfe}
+.sg-alpha .sc .sl{font-size:1.6rem;letter-spacing:0;justify-content:center}
+.sg-alpha .sc .st{font-size:.72rem;color:#1d4ed8}
+.sg-alpha .sc .se{font-size:.72rem}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:1.8rem;margin-bottom:.35rem">🇫🇷</div>
+  <h1>Le Français – Des zéro !</h1>
+  <p>Descobreix el francès en 5 situacions reals · Nivell A1</p>
+</header>
+<nav id="nav">
+  <button class="active" onclick="showSit(0)">1. Se présenter</button>
+  <button onclick="showSit(1)">2. À l'école</button>
+  <button onclick="showSit(2)">3. Ma famille</button>
+  <button onclick="showSit(3)">4. Au café</button>
+  <button onclick="showSit(4)">5. En ville</button>
+  <button onclick="showSit(5)" style="background:#ede9fe;border:2px solid #a78bfa;color:#5b21b6;font-weight:700">📚 Recursos</button>
+</nav>
+<main>
+
+<div id="pdf-panel">
+  <span style="font-size:1.3rem">📋</span>
+  <label for="nom-alumne">Nom de l'alumne/a:</label>
+  <input id="nom-alumne" type="text" placeholder="Escriu el teu nom…">
+  <button class="btn-pdf" onclick="generarPDF()">📄 Descarregar informe PDF</button>
+</div>
+
+<!-- ======== SIT 1: SE PRÉSENTER ======== -->
+<div class="sit active" id="sit-0">
+  <div class="sh"><div class="sh-em">👋</div><div><h2>Se présenter</h2><p>Presentar-te: nom, edat i d'on ets. Aprendràs els nombres 1–20.</p></div><span class="bdg">Situació 1</span></div>
+
+  <div class="b bs">
+    <div class="bt">🔊 Sons nous – fes clic per aprendre'ls</div>
+    <div class="sg">
+      <div class="sc" onclick="toggleCard(this)">
+        <div class="sl">U <button class="sp" onclick="parla('tu, une, musique')">▶</button></div>
+        <div class="st">Di "i" però arrodonim els llavis com per xiular. No existeix en català!</div>
+        <div class="se">tu · une · plus · sur</div>
+      </div>
+      <div class="sc" onclick="toggleCard(this)">
+        <div class="sl">R <button class="sp" onclick="parla('bonjour, Paris, merci')">▶</button></div>
+        <div class="st">Es fa a la gola, com gàrgares molt suaus. No és la R catalana.</div>
+        <div class="se">bonjour · Paris · merci</div>
+      </div>
+      <div class="sc" onclick="toggleCard(this)">
+        <div class="sl">AN / EN <button class="sp" onclick="parla('ans, enchanté, appelle')">▶</button></div>
+        <div class="st">Vocal nasal: di "an/en" deixant sortir l'aire pel nas. La N no sona sola.</div>
+        <div class="se">ans · enchanté · appelle</div>
+      </div>
+      <div class="sc" onclick="toggleCard(this)">
+        <div class="sl">–E final <button class="sp" onclick="parla('je m\'appelle, ville, France')">▶</button></div>
+        <div class="st">La E al final de paraula normalment NO es pronuncia. "appelle" → "a-PEL".</div>
+        <div class="se">appelle · ville · France</div>
+      </div>
+    </div>
+    <div class="hint">👆 Fes clic per veure el consell · ▶ per escoltar</div>
+  </div>
+
+  <div class="b bn">
+    <div class="bt">🔢 Nombres 1–20 – per dir l'edat!</div>
+    <div class="ng">
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">1</div><div class="nm">un/une</div><div class="np"><button class="sp" onclick="parla('un')">▶</button> [œ̃]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">2</div><div class="nm">deux</div><div class="np"><button class="sp" onclick="parla('deux')">▶</button> [dø]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">3</div><div class="nm">trois</div><div class="np"><button class="sp" onclick="parla('trois')">▶</button> [tʁwa]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">4</div><div class="nm">quatre</div><div class="np"><button class="sp" onclick="parla('quatre')">▶</button> [katʁ]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">5</div><div class="nm">cinq</div><div class="np"><button class="sp" onclick="parla('cinq')">▶</button> [sɛ̃k]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">6</div><div class="nm">six</div><div class="np"><button class="sp" onclick="parla('six')">▶</button> [sis]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">7</div><div class="nm">sept</div><div class="np"><button class="sp" onclick="parla('sept')">▶</button> [sɛt]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">8</div><div class="nm">huit</div><div class="np"><button class="sp" onclick="parla('huit')">▶</button> [ɥit]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">9</div><div class="nm">neuf</div><div class="np"><button class="sp" onclick="parla('neuf')">▶</button> [nœf]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">10</div><div class="nm">dix</div><div class="np"><button class="sp" onclick="parla('dix')">▶</button> [dis]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">11</div><div class="nm">onze</div><div class="np"><button class="sp" onclick="parla('onze')">▶</button> [ɔ̃z]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">12</div><div class="nm">douze</div><div class="np"><button class="sp" onclick="parla('douze')">▶</button> [duz]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">13</div><div class="nm">treize</div><div class="np"><button class="sp" onclick="parla('treize')">▶</button> [tʁɛz]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">14</div><div class="nm">quatorze</div><div class="np"><button class="sp" onclick="parla('quatorze')">▶</button> [katɔʁz]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">15</div><div class="nm">quinze</div><div class="np"><button class="sp" onclick="parla('quinze')">▶</button> [kɛ̃z]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">16</div><div class="nm">seize</div><div class="np"><button class="sp" onclick="parla('seize')">▶</button> [sɛz]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">17</div><div class="nm">dix-sept</div><div class="np"><button class="sp" onclick="parla('dix-sept')">▶</button> [di-sɛt]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">18</div><div class="nm">dix-huit</div><div class="np"><button class="sp" onclick="parla('dix-huit')">▶</button> [diz-ɥit]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">19</div><div class="nm">dix-neuf</div><div class="np"><button class="sp" onclick="parla('dix-neuf')">▶</button> [diz-nœf]</div></div>
+      <div class="nc" onclick="toggleCard(this)"><div class="nn">20</div><div class="nm">vingt</div><div class="np"><button class="sp" onclick="parla('vingt')">▶</button> [vɛ̃] T muda!</div></div>
+    </div>
+    <div class="hint" style="margin-top:.45rem">👆 Fes clic per veure la pronunciació · ▶ per escoltar</div>
+  </div>
+
+  <div class="b bv">
+    <div class="bt">📖 Vocabulari – fes clic per veure la traducció</div>
+    <div class="vg">
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">Bonjour ! / Salut ! <button class="sp" onclick="parla('Bonjour ! Salut !')">▶</button></div><div class="vp">bon-JUUR / sa-LÜ</div><div class="vca">Bon dia! / Hola! (informal)</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">Je m'appelle… <button class="sp" onclick="parla('Je m\'appelle')">▶</button></div><div class="vp">je ma-PEL</div><div class="vca">Em dic…</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">J'ai … ans <button class="sp" onclick="parla('J\'ai quatorze ans')">▶</button></div><div class="vp">jé … AN</div><div class="vca">Tinc … anys</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">Je suis de… <button class="sp" onclick="parla('Je suis de Paris')">▶</button></div><div class="vp">je swi de</div><div class="vca">Sóc de…</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">J'habite à… <button class="sp" onclick="parla('J\'habite à Lyon')">▶</button></div><div class="vp">ja-BIT a</div><div class="vca">Visc a…</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">Enchanté(e) ! <button class="sp" onclick="parla('Enchanté !')">▶</button></div><div class="vp">an-shan-TÉ</div><div class="vca">Encantat/ada!</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">Tu as quel âge ? <button class="sp" onclick="parla('Tu as quel âge ?')">▶</button></div><div class="vp">tü a KEL azj</div><div class="vca">Quants anys tens?</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">Au revoir ! <button class="sp" onclick="parla('Au revoir !')">▶</button></div><div class="vp">o re-VUAR</div><div class="vca">Adéu!</div></div>
+    </div>
+    <div class="hint">👆 Fes clic per veure la traducció</div>
+  </div>
+
+  <div class="b bd">
+    <div class="bt">💬 Diàleg – De mica en mica</div>
+    <div class="ltabs">
+      <div class="lt active" onclick="showL('d1',0,this)">Capa 1 · Saludar i presentar-se</div>
+      <div class="lt" onclick="showL('d1',1,this)">Capa 2 · + Edat</div>
+      <div class="lt" onclick="showL('d1',2,this)">Capa 3 · Complet</div>
+    </div>
+    <div id="d1-0" class="lc active">
+      <div class="ll">Comença per lo més bàsic: nom i salutació</div>
+      <div class="dg">
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Lucas</div><div class="tx">Bonjour ! Je m'appelle Lucas. <button class="sp" onclick="parla('Bonjour ! Je m\'appelle Lucas.')">▶</button></div><div class="tr">Bon dia! Em dic Lucas.</div></div></div>
+        <div class="bw r"><div class="av">👧</div><div class="bb"><div class="who">Sofia</div><div class="tx">Salut ! Je m'appelle Sofia. Enchantée ! <button class="sp" onclick="parla('Salut ! Je m\'appelle Sofia. Enchantée !')">▶</button></div><div class="tr">Hola! Em dic Sofia. Encantada!</div></div></div>
+      </div>
+    </div>
+    <div id="d1-1" class="lc">
+      <div class="ll">Ara preguntem l'edat — recorda els nombres!</div>
+      <div class="dg">
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Lucas</div><div class="tx">Bonjour ! Je m'appelle Lucas. Tu as quel âge ? <button class="sp" onclick="parla('Bonjour ! Je m\'appelle Lucas. Tu as quel âge ?')">▶</button></div><div class="tr">Bon dia! Em dic Lucas. Quants anys tens?</div></div></div>
+        <div class="bw r"><div class="av">👧</div><div class="bb"><div class="who">Sofia</div><div class="tx">J'ai 14 ans. Et toi ? <button class="sp" onclick="parla('J\'ai quatorze ans. Et toi ?')">▶</button></div><div class="pr">jé kator-z AN · é TWA</div><div class="tr">Tinc 14 anys. I tu?</div></div></div>
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Lucas</div><div class="tx">J'ai 15 ans. <button class="sp" onclick="parla('J\'ai quinze ans.')">▶</button></div><div class="tr">Tinc 15 anys.</div></div></div>
+      </div>
+    </div>
+    <div id="d1-2" class="lc">
+      <div class="ll">Diàleg complet — afegim origen</div>
+      <div class="dg">
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Lucas</div><div class="tx">Bonjour ! Je m'appelle Lucas. <button class="sp" onclick="parla('Bonjour ! Je m\'appelle Lucas.')">▶</button></div><div class="tr">Bon dia! Em dic Lucas.</div></div></div>
+        <div class="bw r"><div class="av">👧</div><div class="bb"><div class="who">Sofia</div><div class="tx">Salut ! Je m'appelle Sofia. J'ai 14 ans. Et toi ? <button class="sp" onclick="parla('Salut ! Je m\'appelle Sofia. J\'ai quatorze ans. Et toi ?')">▶</button></div><div class="tr">Hola! Em dic Sofia. Tinc 14 anys. I tu?</div></div></div>
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Lucas</div><div class="tx">J'ai 15 ans. Je suis de Paris. Et toi, tu es d'où ? <button class="sp" onclick="parla('J\'ai quinze ans. Je suis de Paris. Et toi, tu es d\'où ?')">▶</button></div><div class="pr">je swi de pa-RI · tü é d-U</div><div class="tr">Tinc 15. Sóc de París. I tu, d'on ets?</div></div></div>
+        <div class="bw r"><div class="av">👧</div><div class="bb"><div class="who">Sofia</div><div class="tx">Je suis de Lyon. J'habite à Barcelone. <button class="sp" onclick="parla('Je suis de Lyon. J\'habite à Barcelone.')">▶</button></div><div class="tr">Sóc de Lió. Visc a Barcelona.</div></div></div>
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Lucas</div><div class="tx">Enchanté, Sofia ! Au revoir ! <button class="sp" onclick="parla('Enchanté, Sofia ! Au revoir !')">▶</button></div><div class="tr">Encantat, Sofia! Adéu!</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="be">
+    <div class="bt">✏️ Exercicis</div>
+    <div class="ex">
+      <div class="ext"><span class="exn">1</span> Quin nombre és "quatorze"?</div>
+      <div class="ops" id="mc1">
+        <div class="op" onclick="mcC(this,false)">12</div>
+        <div class="op" onclick="mcC(this,true)">14</div>
+        <div class="op" onclick="mcC(this,false)">15</div>
+        <div class="op" onclick="mcC(this,false)">16</div>
+      </div>
+      <div class="fb" id="fb-mc1"></div>
+    </div>
+    <hr class="s">
+    <div class="ex">
+      <div class="ext"><span class="exn">2</span> Omple els buits:</div>
+      <div class="fr">— Comment tu t'<input class="bi" id="b1a" placeholder="…"> ?<br>— Je m'<input class="bi" id="b1b" placeholder="…"> Marie. J'<input class="bi" id="b1c" placeholder="…"> 13 ans.</div>
+      <button class="bok" onclick="chkB(['b1a','b1b','b1c'],['appelles','appelle','ai'],'fb1')">Verificar</button>
+      <button class="brs" onclick="rstB(['b1a','b1b','b1c'],'fb1')">Reiniciar</button>
+      <button class="btn-hint" onclick="toggleHint('hint1')">💡 Pista</button>
+      <div class="wb-hint" id="hint1">Paraules disponibles (en ordre aleatori): <strong>ai · appelle · appelles</strong></div>
+      <div class="fb" id="fb1"></div>
+    </div>
+    <hr class="s">
+    <div class="ex">
+      <div class="ext"><span class="exn">3</span> Relaciona pregunta amb resposta:</div>
+      <div class="mg">
+        <div class="mc" id="mL1">
+          <div class="mi" data-id="q1" onclick="mC(this,'m1')">Comment tu t'appelles ?</div>
+          <div class="mi" data-id="q2" onclick="mC(this,'m1')">Tu as quel âge ?</div>
+          <div class="mi" data-id="q3" onclick="mC(this,'m1')">Tu es d'où ?</div>
+        </div>
+        <div class="mc" id="mR1">
+          <div class="mi" data-id="r2" onclick="mC(this,'m1')">J'ai 14 ans.</div>
+          <div class="mi" data-id="r1" onclick="mC(this,'m1')">Je m'appelle Paul.</div>
+          <div class="mi" data-id="r3" onclick="mC(this,'m1')">Je suis de Lyon.</div>
+        </div>
+      </div>
+      <div class="fb" id="fb-m1"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SIT 2: À L'ÉCOLE ======== -->
+<div class="sit" id="sit-1">
+  <div class="sh"><div class="sh-em">🎒</div><div><h2>À l'école</h2><p>Assignatures i opinions. El present simple: j'aime, j'adore…</p></div><span class="bdg">Situació 2</span></div>
+
+  <div class="b bs">
+    <div class="bt">🔊 Sons nous d'aquesta situació</div>
+    <div class="sg">
+      <div class="sc" onclick="toggleCard(this)">
+        <div class="sl">J <button class="sp" onclick="parla('j\'aime, j\'adore, je déteste')">▶</button></div>
+        <div class="st">Sona com la G de "gent" en català, però més suau. Mai com la J castellana.</div>
+        <div class="se">j'aime · j'adore · je · jour</div>
+      </div>
+      <div class="sc" onclick="toggleCard(this)">
+        <div class="sl">É vs È <button class="sp" onclick="parla('préféré, très, aimer')">▶</button></div>
+        <div class="st">"É" és tancat com en català. "È" és obert. Diferent en "préféré" (tancada) i "très" (oberta).</div>
+        <div class="se">préféré [é] · très [è] · aimer [é]</div>
+      </div>
+      <div class="sc" onclick="toggleCard(this)">
+        <div class="sl">NE…PAS <button class="sp" onclick="parla('je n\'aime pas les maths')">▶</button></div>
+        <div class="st">La negació envolta el verb. "Je n'aime pas" = no m'agrada. En parlat informal el NE sovint desapareix.</div>
+        <div class="se">je n'aime pas · il n'a pas</div>
+      </div>
+    </div>
+    <div class="hint">👆 Fes clic · ▶ per escoltar</div>
+  </div>
+
+  <div class="b" style="background:#f0fdf4;border-left:4px solid var(--ex)">
+    <div class="bt" style="color:var(--ex)">💡 Expressions d'opinió – de + a –</div>
+    <div class="vg">
+      <div class="vc" onclick="toggleCard(this)" style="border-color:#bbf7d0"><div class="vf" style="color:var(--ex)">J'adore ! <button class="sp" onclick="parla('J\'adore !')">▶</button></div><div class="vp">ja-DOR</div><div class="vca">M'encanta! ❤️❤️</div></div>
+      <div class="vc" onclick="toggleCard(this)" style="border-color:#bbf7d0"><div class="vf" style="color:var(--ex)">J'aime (bien) <button class="sp" onclick="parla('J\'aime bien')">▶</button></div><div class="vp">JEM bjɛ̃</div><div class="vca">M'agrada (molt) ❤️</div></div>
+      <div class="vc" onclick="toggleCard(this)" style="border-color:#fde68a"><div class="vf" style="color:#92400e">C'est bien <button class="sp" onclick="parla('C\'est bien')">▶</button></div><div class="vp">sé BJƐN</div><div class="vca">Està bé 👍</div></div>
+      <div class="vc" onclick="toggleCard(this)" style="border-color:#fecaca"><div class="vf" style="color:#991b1b">Je n'aime pas <button class="sp" onclick="parla('Je n\'aime pas')">▶</button></div><div class="vp">je nem PA</div><div class="vca">No m'agrada 👎</div></div>
+      <div class="vc" onclick="toggleCard(this)" style="border-color:#fecaca"><div class="vf" style="color:#991b1b">Je déteste ! <button class="sp" onclick="parla('Je déteste !')">▶</button></div><div class="vp">je dé-TEST</div><div class="vca">Odio! 😤</div></div>
+    </div>
+  </div>
+
+  <div class="b bv">
+    <div class="bt">📖 Vocabulari essencial</div>
+    <div class="vg">
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">les maths <button class="sp" onclick="parla('les maths')">▶</button></div><div class="vp">lé MAT</div><div class="vca">les matemàtiques</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">le français <button class="sp" onclick="parla('le français')">▶</button></div><div class="vp">le frɑ̃-SÉ</div><div class="vca">el francès</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">l'histoire <button class="sp" onclick="parla('l\'histoire')">▶</button></div><div class="vp">lis-TUAR</div><div class="vca">la història</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">les sciences <button class="sp" onclick="parla('les sciences')">▶</button></div><div class="vp">lé SIANS</div><div class="vca">les ciències</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">l'EPS (le sport) <button class="sp" onclick="parla('l\'EPS, le sport')">▶</button></div><div class="vp">é-pé-ES</div><div class="vca">educació física</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">facile / difficile <button class="sp" onclick="parla('facile, difficile')">▶</button></div><div class="vp">fa-SIL / di-fi-SIL</div><div class="vca">fàcil / difícil</div></div>
+    </div>
+  </div>
+
+  <div class="b bd">
+    <div class="bt">💬 Diàleg – De mica en mica</div>
+    <div class="ltabs">
+      <div class="lt active" onclick="showL('d2',0,this)">Capa 1 · Una opinió</div>
+      <div class="lt" onclick="showL('d2',1,this)">Capa 2 · Contrast</div>
+      <div class="lt" onclick="showL('d2',2,this)">Capa 3 · Complet</div>
+    </div>
+    <div id="d2-0" class="lc active">
+      <div class="ll">Primer: expressar una sola opinió</div>
+      <div class="dg">
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Nathan</div><div class="tx">Tu aimes l'école ? <button class="sp" onclick="parla('Tu aimes l\'école ?')">▶</button></div><div class="tr">T'agrada l'escola?</div></div></div>
+        <div class="bw r"><div class="av">👧</div><div class="bb"><div class="who">Chloé</div><div class="tx">Oui, j'adore le français ! <button class="sp" onclick="parla('Oui, j\'adore le français !')">▶</button></div><div class="tr">Sí, m'encanta el francès!</div></div></div>
+      </div>
+    </div>
+    <div id="d2-1" class="lc">
+      <div class="ll">Ara mostrem contrast: m'agrada ≠ no m'agrada</div>
+      <div class="dg">
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Nathan</div><div class="tx">Et les maths ? <button class="sp" onclick="parla('Et les maths ?')">▶</button></div><div class="tr">I les mates?</div></div></div>
+        <div class="bw r"><div class="av">👧</div><div class="bb"><div class="who">Chloé</div><div class="tx">Je n'aime pas les maths. C'est difficile ! Et toi ? <button class="sp" onclick="parla('Je n\'aime pas les maths. C\'est difficile ! Et toi ?')">▶</button></div><div class="tr">No m'agraden les mates. És difícil! I tu?</div></div></div>
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Nathan</div><div class="tx">J'adore les sciences ! C'est facile pour moi. <button class="sp" onclick="parla('J\'adore les sciences ! C\'est facile pour moi.')">▶</button></div><div class="tr">M'encanten les ciències! És fàcil per a mi.</div></div></div>
+      </div>
+    </div>
+    <div id="d2-2" class="lc">
+      <div class="ll">Diàleg complet</div>
+      <div class="dg">
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Nathan</div><div class="tx">Tu aimes l'école, Chloé ? <button class="sp" onclick="parla('Tu aimes l\'école, Chloé ?')">▶</button></div><div class="tr">T'agrada l'escola, Chloé?</div></div></div>
+        <div class="bw r"><div class="av">👧</div><div class="bb"><div class="who">Chloé</div><div class="tx">Oui ! Mon cours préféré est le français. J'adore lire ! <button class="sp" onclick="parla('Oui ! Mon cours préféré est le français. J\'adore lire !')">▶</button></div><div class="tr">Sí! La meva assignatura preferida és el francès. M'encanta llegir!</div></div></div>
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Nathan</div><div class="tx">Et les maths ? Tu aimes ça ? <button class="sp" onclick="parla('Et les maths ? Tu aimes ça ?')">▶</button></div><div class="tr">I les mates? T'agrada?</div></div></div>
+        <div class="bw r"><div class="av">👧</div><div class="bb"><div class="who">Chloé</div><div class="tx">Non, je n'aime pas les maths. C'est difficile ! Et toi ? <button class="sp" onclick="parla('Non, je n\'aime pas les maths. C\'est difficile ! Et toi ?')">▶</button></div><div class="tr">No, no m'agraden les mates. És difícil! I tu?</div></div></div>
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Nathan</div><div class="tx">J'adore les sciences et j'aime l'histoire aussi. <button class="sp" onclick="parla('J\'adore les sciences et j\'aime l\'histoire aussi.')">▶</button></div><div class="tr">M'encanten les ciències i m'agrada la història també.</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="be">
+    <div class="bt">✏️ Exercicis</div>
+    <div class="ex">
+      <div class="ext"><span class="exn">1</span> Quin és el màxim positiu?</div>
+      <div class="ops" id="mc2">
+        <div class="op" onclick="mcC(this,false)">J'aime bien</div>
+        <div class="op" onclick="mcC(this,true)">J'adore</div>
+        <div class="op" onclick="mcC(this,false)">C'est bien</div>
+        <div class="op" onclick="mcC(this,false)">Je n'aime pas</div>
+      </div>
+      <div class="fb" id="fb-mc2"></div>
+    </div>
+    <hr class="s">
+    <div class="ex">
+      <div class="ext"><span class="exn">2</span> Omple els buits:</div>
+      <div class="fr">Mon cours <input class="bi" id="b2a" placeholder="…"> est le français.<br>Je n'<input class="bi" id="b2b" placeholder="…"> pas les maths, c'est <input class="bi" id="b2c" placeholder="…"> !</div>
+      <button class="bok" onclick="chkB(['b2a','b2b','b2c'],['préféré','aime','difficile'],'fb2')">Verificar</button>
+      <button class="brs" onclick="rstB(['b2a','b2b','b2c'],'fb2')">Reiniciar</button>
+      <button class="btn-hint" onclick="toggleHint('hint2')">💡 Pista</button>
+      <div class="wb-hint" id="hint2">Paraules disponibles: <strong>aime · difficile · préféré</strong></div>
+      <div class="fb" id="fb2"></div>
+    </div>
+    <hr class="s">
+    <div class="ex">
+      <div class="ext"><span class="exn">3</span> Relaciona:</div>
+      <div class="mg">
+        <div class="mc" id="mL2">
+          <div class="mi" data-id="q1" onclick="mC(this,'m2')">les maths</div>
+          <div class="mi" data-id="q2" onclick="mC(this,'m2')">l'histoire</div>
+          <div class="mi" data-id="q3" onclick="mC(this,'m2')">les sciences</div>
+          <div class="mi" data-id="q4" onclick="mC(this,'m2')">l'EPS</div>
+        </div>
+        <div class="mc" id="mR2">
+          <div class="mi" data-id="r3" onclick="mC(this,'m2')">les ciències</div>
+          <div class="mi" data-id="r4" onclick="mC(this,'m2')">educació física</div>
+          <div class="mi" data-id="r1" onclick="mC(this,'m2')">les matemàtiques</div>
+          <div class="mi" data-id="r2" onclick="mC(this,'m2')">la història</div>
+        </div>
+      </div>
+      <div class="fb" id="fb-m2"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SIT 3: MA FAMILLE ======== -->
+<div class="sit" id="sit-2">
+  <div class="sh"><div class="sh-em">👨‍👩‍👧‍👦</div><div><h2>Ma famille</h2><p>Membres de la família i descripcions físiques. Aprendràs els colors!</p></div><span class="bdg">Situació 3</span></div>
+
+  <div class="b bs">
+    <div class="bt">🔊 Sons nous d'aquesta situació</div>
+    <div class="sg">
+      <div class="sc" onclick="toggleCard(this)">
+        <div class="sl">È (obert) <button class="sp" onclick="parla('père, mère, frère')">▶</button></div>
+        <div class="st">E oberta, com la "è" de "però" en català. Apareix molt en la família: père, mère, frère.</div>
+        <div class="se">père · mère · frère · très</div>
+      </div>
+      <div class="sc" onclick="toggleCard(this)">
+        <div class="sl">–E gènere <button class="sp" onclick="parla('grand, grande, petit, petite')">▶</button></div>
+        <div class="st">El femení afegeix –e. Sovint fa sonar la consonant final que era muda. "Grand" → "grande": la D es pronuncia!</div>
+        <div class="se">grand → grande · petit → petite</div>
+      </div>
+      <div class="sc" onclick="toggleCard(this)">
+        <div class="sl">MON / MA <button class="sp" onclick="parla('mon frère, ma sœur, mon père, ma mère')">▶</button></div>
+        <div class="st">Possessiu: "mon" amb masculí, "ma" amb femení. Davant vocal sempre "mon". No depenent del parlant.</div>
+        <div class="se">mon père · ma mère · mon frère · ma sœur</div>
+      </div>
+    </div>
+    <div class="hint">👆 Fes clic · ▶ per escoltar</div>
+  </div>
+
+  <div class="b bc">
+    <div class="bt">🎨 Colors per a descriure persones</div>
+    <div class="cg">
+      <div class="cc" onclick="toggleCard(this)" style="background:#dbeafe">
+        <div class="csw" style="background:#2563eb"></div>
+        <div class="cf" style="color:#1e40af">bleu(e) <button class="sp" onclick="parla('bleu')">▶</button></div>
+        <div class="cp">[blø]</div><div class="cca">blau/blava</div>
+      </div>
+      <div class="cc" onclick="toggleCard(this)" style="background:#dcfce7">
+        <div class="csw" style="background:#16a34a"></div>
+        <div class="cf" style="color:#15803d">vert(e) <button class="sp" onclick="parla('vert')">▶</button></div>
+        <div class="cp">[vɛʁ]</div><div class="cca">verd/verda</div>
+      </div>
+      <div class="cc" onclick="toggleCard(this)" style="background:#f9fafb">
+        <div class="csw" style="background:#111"></div>
+        <div class="cf">noir(e) <button class="sp" onclick="parla('noir')">▶</button></div>
+        <div class="cp">[nwaʁ]</div><div class="cca">negre/a</div>
+      </div>
+      <div class="cc" onclick="toggleCard(this)" style="background:#fdf4e7">
+        <div class="csw" style="background:#92400e"></div>
+        <div class="cf" style="color:#92400e">marron <button class="sp" onclick="parla('marron')">▶</button></div>
+        <div class="cp">[ma-RON]</div><div class="cca">marró (inv.)</div>
+      </div>
+      <div class="cc" onclick="toggleCard(this)" style="background:#fefce8">
+        <div class="csw" style="background:#ca8a04"></div>
+        <div class="cf" style="color:#92400e">blond(e) <button class="sp" onclick="parla('blond')">▶</button></div>
+        <div class="cp">[blɔ̃]</div><div class="cca">ros/rossa</div>
+      </div>
+      <div class="cc" onclick="toggleCard(this)" style="background:#fff7ed">
+        <div class="csw" style="background:#c2410c"></div>
+        <div class="cf" style="color:#c2410c">roux/rousse <button class="sp" onclick="parla('roux')">▶</button></div>
+        <div class="cp">[ʁu]</div><div class="cca">pèl-roig/a</div>
+      </div>
+    </div>
+    <div class="hint" style="margin-top:.4rem">👆 Fes clic per veure la traducció · ▶ per escoltar</div>
+  </div>
+
+  <div class="b bv">
+    <div class="bt">📖 Vocabulari essencial</div>
+    <div class="vg">
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">le père / la mère <button class="sp" onclick="parla('le père, la mère')">▶</button></div><div class="vp">[pɛʁ / mɛʁ]</div><div class="vca">el pare / la mare</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">le frère / la sœur <button class="sp" onclick="parla('le frère, la sœur')">▶</button></div><div class="vp">[fʁɛʁ / sœʁ]</div><div class="vca">el germà / la germana</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">le grand-père / la grand-mère <button class="sp" onclick="parla('le grand-père, la grand-mère')">▶</button></div><div class="vp">[gʁɑ̃-pɛʁ]</div><div class="vca">l'avi / l'àvia</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">grand(e) / petit(e) <button class="sp" onclick="parla('grand, grande, petit, petite')">▶</button></div><div class="vp">[gʁɑ̃/gʁɑ̃d]</div><div class="vca">alt/a – baix/a</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">il/elle a les yeux… <button class="sp" onclick="parla('il a les yeux bleus')">▶</button></div><div class="vp">[il a lé zjø]</div><div class="vca">té els ulls…</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">il/elle a les cheveux… <button class="sp" onclick="parla('elle a les cheveux noirs')">▶</button></div><div class="vp">[lé ʃə-VØ]</div><div class="vca">té els cabells…</div></div>
+    </div>
+  </div>
+
+  <div class="b bd">
+    <div class="bt">💬 Diàleg – De mica en mica</div>
+    <div class="ltabs">
+      <div class="lt active" onclick="showL('d3',0,this)">Capa 1 · Germans?</div>
+      <div class="lt" onclick="showL('d3',1,this)">Capa 2 · + Descripció</div>
+      <div class="lt" onclick="showL('d3',2,this)">Capa 3 · Complet</div>
+    </div>
+    <div id="d3-0" class="lc active">
+      <div class="ll">Primer: preguntem si té germans</div>
+      <div class="dg">
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Tom</div><div class="tx">Tu as des frères et sœurs ? <button class="sp" onclick="parla('Tu as des frères et sœurs ?')">▶</button></div><div class="tr">Tens germans i germanes?</div></div></div>
+        <div class="bw r"><div class="av">👧</div><div class="bb"><div class="who">Léa</div><div class="tx">Oui, j'ai un frère. Il s'appelle Hugo. <button class="sp" onclick="parla('Oui, j\'ai un frère. Il s\'appelle Hugo.')">▶</button></div><div class="tr">Sí, tinc un germà. Es diu Hugo.</div></div></div>
+      </div>
+    </div>
+    <div id="d3-1" class="lc">
+      <div class="ll">Ara descrivim — usem els colors!</div>
+      <div class="dg">
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Tom</div><div class="tx">Il est comment, Hugo ? <button class="sp" onclick="parla('Il est comment, Hugo ?')">▶</button></div><div class="tr">Com és, l'Hugo?</div></div></div>
+        <div class="bw r"><div class="av">👧</div><div class="bb"><div class="who">Léa</div><div class="tx">Il est grand. Il a les yeux bleus et les cheveux noirs. <button class="sp" onclick="parla('Il est grand. Il a les yeux bleus et les cheveux noirs.')">▶</button></div><div class="tr">És alt. Té els ulls blaus i els cabells negres.</div></div></div>
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Tom</div><div class="tx">Et ta sœur ? <button class="sp" onclick="parla('Et ta sœur ?')">▶</button></div><div class="tr">I la teva germana?</div></div></div>
+        <div class="bw r"><div class="av">👧</div><div class="bb"><div class="who">Léa</div><div class="tx">Elle est petite. Elle a les yeux verts et les cheveux blonds. <button class="sp" onclick="parla('Elle est petite. Elle a les yeux verts et les cheveux blonds.')">▶</button></div><div class="tr">És petita. Té els ulls verds i els cabells rossos.</div></div></div>
+      </div>
+    </div>
+    <div id="d3-2" class="lc">
+      <div class="ll">Diàleg complet</div>
+      <div class="dg">
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Tom</div><div class="tx">Tu as des frères et sœurs ? <button class="sp" onclick="parla('Tu as des frères et sœurs ?')">▶</button></div><div class="tr">Tens germans i germanes?</div></div></div>
+        <div class="bw r"><div class="av">👧</div><div class="bb"><div class="who">Léa</div><div class="tx">Oui, j'ai un frère et une sœur. Mon frère s'appelle Hugo, il a 17 ans. <button class="sp" onclick="parla('Oui, j\'ai un frère et une sœur. Mon frère s\'appelle Hugo, il a dix-sept ans.')">▶</button></div><div class="tr">Sí, tinc un germà i una germana. El meu germà es diu Hugo, té 17 anys.</div></div></div>
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Tom</div><div class="tx">Il est comment ? <button class="sp" onclick="parla('Il est comment ?')">▶</button></div><div class="tr">Com és?</div></div></div>
+        <div class="bw r"><div class="av">👧</div><div class="bb"><div class="who">Léa</div><div class="tx">Il est grand. Il a les yeux bleus et les cheveux noirs. Il est sympa ! <button class="sp" onclick="parla('Il est grand. Il a les yeux bleus et les cheveux noirs. Il est sympa !')">▶</button></div><div class="tr">És alt. Té els ulls blaus i els cabells negres. És simpàtic!</div></div></div>
+        <div class="bw"><div class="av">👦</div><div class="bb"><div class="who">Tom</div><div class="tx">Et ta sœur, elle a quel âge ? <button class="sp" onclick="parla('Et ta sœur, elle a quel âge ?')">▶</button></div><div class="tr">I la teva germana, quants anys té?</div></div></div>
+        <div class="bw r"><div class="av">👧</div><div class="bb"><div class="who">Léa</div><div class="tx">Elle a 8 ans. Elle est petite et drôle ! <button class="sp" onclick="parla('Elle a huit ans. Elle est petite et drôle !')">▶</button></div><div class="tr">Té 8 anys. És petita i divertida!</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="be">
+    <div class="bt">✏️ Exercicis</div>
+    <div class="ex">
+      <div class="ext"><span class="exn">1</span> Quin color representen els ulls? 🟦</div>
+      <div class="ops" id="mc3">
+        <div class="op" onclick="mcC(this,false)">verts</div>
+        <div class="op" onclick="mcC(this,true)">bleus</div>
+        <div class="op" onclick="mcC(this,false)">marron</div>
+        <div class="op" onclick="mcC(this,false)">noirs</div>
+      </div>
+      <div class="fb" id="fb-mc3"></div>
+    </div>
+    <hr class="s">
+    <div class="ex">
+      <div class="ext"><span class="exn">2</span> Omple els buits:</div>
+      <div class="fr">Mon <input class="bi" id="b3a" placeholder="…"> s'appelle Hugo.<br>Il est <input class="bi" id="b3b" placeholder="…"> et il a les yeux <input class="bi" id="b3c" placeholder="…">.</div>
+      <button class="bok" onclick="chkB(['b3a','b3b','b3c'],['frère','grand','bleus'],'fb3')">Verificar</button>
+      <button class="brs" onclick="rstB(['b3a','b3b','b3c'],'fb3')">Reiniciar</button>
+      <button class="btn-hint" onclick="toggleHint('hint3')">💡 Pista</button>
+      <div class="wb-hint" id="hint3">Paraules disponibles: <strong>bleus · frère · grand</strong></div>
+      <div class="fb" id="fb3"></div>
+    </div>
+    <hr class="s">
+    <div class="ex">
+      <div class="ext"><span class="exn">3</span> Relaciona:</div>
+      <div class="mg">
+        <div class="mc" id="mL3">
+          <div class="mi" data-id="q1" onclick="mC(this,'m3')">le père</div>
+          <div class="mi" data-id="q2" onclick="mC(this,'m3')">la grand-mère</div>
+          <div class="mi" data-id="q3" onclick="mC(this,'m3')">blond</div>
+          <div class="mi" data-id="q4" onclick="mC(this,'m3')">petit</div>
+        </div>
+        <div class="mc" id="mR3">
+          <div class="mi" data-id="r4" onclick="mC(this,'m3')">baix</div>
+          <div class="mi" data-id="r1" onclick="mC(this,'m3')">el pare</div>
+          <div class="mi" data-id="r3" onclick="mC(this,'m3')">ros</div>
+          <div class="mi" data-id="r2" onclick="mC(this,'m3')">l'àvia</div>
+        </div>
+      </div>
+      <div class="fb" id="fb-m3"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SIT 4: AU CAFÉ ======== -->
+<div class="sit" id="sit-3">
+  <div class="sh"><div class="sh-em">☕</div><div><h2>Au café</h2><p>Demanar i pagar. "Je voudrais" és la fórmula màgica!</p></div><span class="bdg">Situació 4</span></div>
+
+  <div class="b bs">
+    <div class="bt">🔊 Sons nous d'aquesta situació</div>
+    <div class="sg">
+      <div class="sc" onclick="toggleCard(this)">
+        <div class="sl">OI <button class="sp" onclick="parla('voilà, moi, toi, trois')">▶</button></div>
+        <div class="st">Sona com "ua" en català, ràpid i lligat. No és la "oi" catalana.</div>
+        <div class="se">voilà · moi · toi · trois</div>
+      </div>
+      <div class="sc" onclick="toggleCard(this)">
+        <div class="sl">EU <button class="sp" onclick="parla('deux, monsieur, un peu')">▶</button></div>
+        <div class="st">Di "e" però amb els llavis arrodonits. A mig camí entre "e" i "o".</div>
+        <div class="se">deux · monsieur · un peu</div>
+      </div>
+      <div class="sc" onclick="toggleCard(this)">
+        <div class="sl">Liaison <button class="sp" onclick="parla('vous avez, c\'est un café')">▶</button></div>
+        <div class="st">Quan una paraula acaba en consonant muda i la següent comença amb vocal, la consonant "reviu". Ex: "vous_avez" → "vuz-a-VÉ".</div>
+        <div class="se">vous avez · c'est un café</div>
+      </div>
+    </div>
+    <div class="hint">👆 Fes clic · ▶ per escoltar</div>
+  </div>
+
+  <div class="b bv">
+    <div class="bt">📖 Vocabulari essencial</div>
+    <div class="vg">
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">Je voudrais… <button class="sp" onclick="parla('Je voudrais un café')">▶</button></div><div class="vp">je vud-RÉ</div><div class="vca">Voldria… (fórmula fixa)</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">S'il vous plaît <button class="sp" onclick="parla('S\'il vous plaît')">▶</button></div><div class="vp">sil vu PLÉ</div><div class="vca">Si us plau (formal)</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">Voilà ! <button class="sp" onclick="parla('Voilà !')">▶</button></div><div class="vp">vua-LA</div><div class="vca">Aquí teniu!</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">L'addition, s'il vous plaît ! <button class="sp" onclick="parla('L\'addition, s\'il vous plaît !')">▶</button></div><div class="vp">la-di-SION</div><div class="vca">El compte, si us plau!</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">C'est combien ? <button class="sp" onclick="parla('C\'est combien ?')">▶</button></div><div class="vp">sé kom-BJƐN</div><div class="vca">Quant és?</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">Merci (beaucoup) ! <button class="sp" onclick="parla('Merci beaucoup !')">▶</button></div><div class="vp">mɛʁ-SI bo-KU</div><div class="vca">Gràcies (moltes)!</div></div>
+    </div>
+    <p style="font-size:.8rem;color:#6b7280;margin-top:.5rem">🍽️ Per demanar: <strong>un café</strong> · <strong>un thé</strong> · <strong>un jus d'orange</strong> · <strong>une eau</strong> · <strong>un croissant</strong> <button class="sp" onclick="parla('un café, un thé, un jus d\'orange, une eau, un croissant')">▶</button></p>
+  </div>
+
+  <div class="b" style="background:var(--nb-cl);border-left:4px solid var(--nb)">
+    <div class="bt" style="color:var(--nb)">🔢 Els preus – nombres en context</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem">
+      <div class="nc" style="padding:.65rem" onclick="toggleCard(this)"><div class="nm" style="font-size:.9rem;font-weight:700">1 euro</div><div class="np" style="display:block"><button class="sp" onclick="parla('un euro')">▶</button> [œ̃ ø-ro]</div></div>
+      <div class="nc" style="padding:.65rem" onclick="toggleCard(this)"><div class="nm" style="font-size:.9rem;font-weight:700">2 euros</div><div class="np" style="display:block"><button class="sp" onclick="parla('deux euros')">▶</button> [dø ø-ro]</div></div>
+      <div class="nc" style="padding:.65rem" onclick="toggleCard(this)"><div class="nm" style="font-size:.9rem;font-weight:700">3 euros</div><div class="np" style="display:block"><button class="sp" onclick="parla('trois euros')">▶</button> [tʁwa ø-ro]</div></div>
+      <div class="nc" style="padding:.65rem" onclick="toggleCard(this)"><div class="nm" style="font-size:.9rem;font-weight:700">4 euros</div><div class="np" style="display:block"><button class="sp" onclick="parla('quatre euros')">▶</button> [katʁ ø-ro]</div></div>
+      <div class="nc" style="padding:.65rem" onclick="toggleCard(this)"><div class="nm" style="font-size:.9rem;font-weight:700">5 euros</div><div class="np" style="display:block"><button class="sp" onclick="parla('cinq euros')">▶</button> [sɛ̃k ø-ro]</div></div>
+    </div>
+  </div>
+
+  <div class="b bd">
+    <div class="bt">💬 Diàleg – De mica en mica</div>
+    <div class="ltabs">
+      <div class="lt active" onclick="showL('d4',0,this)">Capa 1 · Demanar</div>
+      <div class="lt" onclick="showL('d4',1,this)">Capa 2 · + Pagar</div>
+      <div class="lt" onclick="showL('d4',2,this)">Capa 3 · Complet</div>
+    </div>
+    <div id="d4-0" class="lc active">
+      <div class="ll">La fórmula bàsica per demanar</div>
+      <div class="dg">
+        <div class="bw r"><div class="av">🧑‍🍳</div><div class="bb"><div class="who">Serveur</div><div class="tx">Bonjour ! Vous désirez ? <button class="sp" onclick="parla('Bonjour ! Vous désirez ?')">▶</button></div><div class="tr">Bon dia! Què desitgen?</div></div></div>
+        <div class="bw"><div class="av">🧑</div><div class="bb"><div class="who">Client</div><div class="tx">Je voudrais un café, s'il vous plaît. <button class="sp" onclick="parla('Je voudrais un café, s\'il vous plaît.')">▶</button></div><div class="tr">Voldria un cafè, si us plau.</div></div></div>
+        <div class="bw r"><div class="av">🧑‍🍳</div><div class="bb"><div class="who">Serveur</div><div class="tx">Voilà ! <button class="sp" onclick="parla('Voilà !')">▶</button></div><div class="tr">Aquí teniu!</div></div></div>
+      </div>
+    </div>
+    <div id="d4-1" class="lc">
+      <div class="ll">Demanem el compte i paguem</div>
+      <div class="dg">
+        <div class="bw r"><div class="av">🧑‍🍳</div><div class="bb"><div class="who">Serveur</div><div class="tx">C'est tout ? <button class="sp" onclick="parla('C\'est tout ?')">▶</button></div><div class="tr">És tot?</div></div></div>
+        <div class="bw"><div class="av">🧑</div><div class="bb"><div class="who">Client</div><div class="tx">Oui. L'addition, s'il vous plaît ! <button class="sp" onclick="parla('Oui. L\'addition, s\'il vous plaît !')">▶</button></div><div class="tr">Sí. El compte, si us plau!</div></div></div>
+        <div class="bw r"><div class="av">🧑‍🍳</div><div class="bb"><div class="who">Serveur</div><div class="tx">C'est trois euros. <button class="sp" onclick="parla('C\'est trois euros.')">▶</button></div><div class="tr">Són tres euros.</div></div></div>
+        <div class="bw"><div class="av">🧑</div><div class="bb"><div class="who">Client</div><div class="tx">Merci beaucoup ! <button class="sp" onclick="parla('Merci beaucoup !')">▶</button></div><div class="tr">Moltes gràcies!</div></div></div>
+      </div>
+    </div>
+    <div id="d4-2" class="lc">
+      <div class="ll">Diàleg complet amb dues persones</div>
+      <div class="dg">
+        <div class="bw r"><div class="av">🧑‍🍳</div><div class="bb"><div class="who">Serveur</div><div class="tx">Bonjour ! Vous désirez ? <button class="sp" onclick="parla('Bonjour ! Vous désirez ?')">▶</button></div><div class="tr">Bon dia! Què desitgen?</div></div></div>
+        <div class="bw"><div class="av">🧑</div><div class="bb"><div class="who">Client 1</div><div class="tx">Je voudrais un café et un croissant, s'il vous plaît. <button class="sp" onclick="parla('Je voudrais un café et un croissant, s\'il vous plaît.')">▶</button></div><div class="tr">Voldria un cafè i un croissant, si us plau.</div></div></div>
+        <div class="bw r"><div class="av">🧑‍🍳</div><div class="bb"><div class="who">Serveur</div><div class="tx">Et pour vous ? <button class="sp" onclick="parla('Et pour vous ?')">▶</button></div><div class="tr">I per a vostè?</div></div></div>
+        <div class="bw"><div class="av">👧</div><div class="bb"><div class="who">Cliente 2</div><div class="tx">Un jus d'orange, s'il vous plaît. <button class="sp" onclick="parla('Un jus d\'orange, s\'il vous plaît.')">▶</button></div><div class="tr">Un suc de taronja, si us plau.</div></div></div>
+        <div class="bw r"><div class="av">🧑‍🍳</div><div class="bb"><div class="who">Serveur</div><div class="tx">Voilà ! C'est cinq euros. <button class="sp" onclick="parla('Voilà ! C\'est cinq euros.')">▶</button></div><div class="tr">Aquí teniu! Són cinc euros.</div></div></div>
+        <div class="bw"><div class="av">🧑</div><div class="bb"><div class="who">Client 1</div><div class="tx">Merci beaucoup ! <button class="sp" onclick="parla('Merci beaucoup !')">▶</button></div><div class="tr">Moltes gràcies!</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="be">
+    <div class="bt">✏️ Exercicis</div>
+    <div class="ex">
+      <div class="ext"><span class="exn">1</span> Com es diu "quatre euros" en xifres?</div>
+      <div class="ops" id="mc4">
+        <div class="op" onclick="mcC(this,false)">2 €</div>
+        <div class="op" onclick="mcC(this,false)">3 €</div>
+        <div class="op" onclick="mcC(this,true)">4 €</div>
+        <div class="op" onclick="mcC(this,false)">5 €</div>
+      </div>
+      <div class="fb" id="fb-mc4"></div>
+    </div>
+    <hr class="s">
+    <div class="ex">
+      <div class="ext"><span class="exn">2</span> Omple els buits:</div>
+      <div class="fr">— Vous désirez ?<br>— Je <input class="bi" id="b4a" placeholder="…"> un thé, s'il vous <input class="bi" id="b4b" placeholder="…"> !<br>— C'est <input class="bi" id="b4c" placeholder="…"> euros.</div>
+      <button class="bok" onclick="chkB(['b4a','b4b','b4c'],['voudrais','plaît','deux'],'fb4')">Verificar</button>
+      <button class="brs" onclick="rstB(['b4a','b4b','b4c'],'fb4')">Reiniciar</button>
+      <button class="btn-hint" onclick="toggleHint('hint4')">💡 Pista</button>
+      <div class="wb-hint" id="hint4">Paraules disponibles: <strong>deux · plaît · voudrais</strong></div>
+      <div class="fb" id="fb4"></div>
+    </div>
+    <hr class="s">
+    <div class="ex">
+      <div class="ext"><span class="exn">3</span> Arrossega per ordenar la frase:</div>
+      <div class="dp" id="dp4">
+        <div class="di" draggable="true" data-w="voudrais">voudrais</div>
+        <div class="di" draggable="true" data-w="croissant">croissant</div>
+        <div class="di" draggable="true" data-w="un">un</div>
+        <div class="di" draggable="true" data-w="Je">Je</div>
+        <div class="di" draggable="true" data-w="plaît">plaît</div>
+        <div class="di" draggable="true" data-w="s'il vous">s'il vous</div>
+      </div>
+      <div class="dz" id="dz4"><span style="color:#9ca3af;font-size:.85rem" id="dz4-ph">Arrossega les paraules aquí en ordre…</span></div>
+      <button class="bok" onclick="chkDrag('dz4','fb-dz4',['Je','voudrais','un','croissant','s\'il vous','plaît'])">Verificar</button>
+      <button class="brs" onclick="rstDrag('dp4','dz4','dz4-ph')">Reiniciar</button>
+      <div class="fb" id="fb-dz4"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SIT 5: EN VILLE ======== -->
+<div class="sit" id="sit-4">
+  <div class="sh"><div class="sh-em">🗺️</div><div><h2>En ville</h2><p>Demanar i donar indicacions per la ciutat.</p></div><span class="bdg">Situació 5</span></div>
+
+  <div class="b bs">
+    <div class="bt">🔊 Sons nous d'aquesta situació</div>
+    <div class="sg">
+      <div class="sc" onclick="toggleCard(this)">
+        <div class="sl">R (reforç) <button class="sp" onclick="parla('rue, droite, tournez, gauche')">▶</button></div>
+        <div class="st">La R gutural apareix molt aquí. Practica-la: rue, droite, tournez. Sona a la gola.</div>
+        <div class="se">rue · droite · tournez · près</div>
+      </div>
+      <div class="sc" onclick="toggleCard(this)">
+        <div class="sl">–EZ <button class="sp" onclick="parla('tournez, allez, continuez')">▶</button></div>
+        <div class="st">La terminació –ez dels imperatius sona "é". "Tournez" = "tur-NÉ". La Z final no sona.</div>
+        <div class="se">tournez · allez</div>
+      </div>
+      <div class="sc" onclick="toggleCard(this)">
+        <div class="sl">OIN <button class="sp" onclick="parla('loin, coin')">▶</button></div>
+        <div class="st">"Loin" (lluny) sona com "luan" amb nasal. Freqüent quan demanem indicacions.</div>
+        <div class="se">loin · coin · besoin</div>
+      </div>
+    </div>
+    <div class="hint">👆 Fes clic · ▶ per escoltar</div>
+  </div>
+
+  <div class="b bv">
+    <div class="bt">📖 Vocabulari essencial</div>
+    <div class="vg">
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">Excusez-moi ! <button class="sp" onclick="parla('Excusez-moi !')">▶</button></div><div class="vp">ek-skü-ZÉ-mua</div><div class="vca">Perdoneu!</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">Allez tout droit <button class="sp" onclick="parla('Allez tout droit')">▶</button></div><div class="vp">a-LÉ tu dʁwa</div><div class="vca">Aneu tot recte</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">Tournez à gauche <button class="sp" onclick="parla('Tournez à gauche')">▶</button></div><div class="vp">tuʁ-NÉ a goʃ</div><div class="vca">Gireu a l'esquerra</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">Tournez à droite <button class="sp" onclick="parla('Tournez à droite')">▶</button></div><div class="vp">tuʁ-NÉ a dʁwat</div><div class="vca">Gireu a la dreta</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">C'est loin / près ? <button class="sp" onclick="parla('C\'est loin ? C\'est près ?')">▶</button></div><div class="vp">lwɛ̃ / pʁɛ</div><div class="vca">És lluny / a prop?</div></div>
+      <div class="vc" onclick="toggleCard(this)"><div class="vf">en face de <button class="sp" onclick="parla('en face de la gare')">▶</button></div><div class="vp">ɑ̃ fas de</div><div class="vca">enfront de</div></div>
+    </div>
+    <p style="font-size:.8rem;color:#6b7280;margin-top:.5rem">📍 Llocs: <strong>la boulangerie</strong> (fleca) · <strong>la pharmacie</strong> (farmàcia) · <strong>la gare</strong> (estació) <button class="sp" onclick="parla('la boulangerie, la pharmacie, la gare')">▶</button></p>
+  </div>
+
+  <div class="b bd">
+    <div class="bt">💬 Diàleg – De mica en mica</div>
+    <div class="ltabs">
+      <div class="lt active" onclick="showL('d5',0,this)">Capa 1 · Demanar</div>
+      <div class="lt" onclick="showL('d5',1,this)">Capa 2 · + Distància</div>
+      <div class="lt" onclick="showL('d5',2,this)">Capa 3 · Complet</div>
+    </div>
+    <div id="d5-0" class="lc active">
+      <div class="ll">Primer: demanar on és un lloc</div>
+      <div class="dg">
+        <div class="bw"><div class="av">🧑</div><div class="bb"><div class="who">Touriste</div><div class="tx">Excusez-moi ! Où est la pharmacie ? <button class="sp" onclick="parla('Excusez-moi ! Où est la pharmacie ?')">▶</button></div><div class="tr">Perdoneu! On és la farmàcia?</div></div></div>
+        <div class="bw r"><div class="av">👩</div><div class="bb"><div class="who">Passante</div><div class="tx">Allez tout droit. C'est à gauche. <button class="sp" onclick="parla('Allez tout droit. C\'est à gauche.')">▶</button></div><div class="tr">Aneu tot recte. Queda a l'esquerra.</div></div></div>
+        <div class="bw"><div class="av">🧑</div><div class="bb"><div class="who">Touriste</div><div class="tx">Merci ! <button class="sp" onclick="parla('Merci !')">▶</button></div><div class="tr">Gràcies!</div></div></div>
+      </div>
+    </div>
+    <div id="d5-1" class="lc">
+      <div class="ll">Afegim: preguntar si és lluny o a prop</div>
+      <div class="dg">
+        <div class="bw"><div class="av">🧑</div><div class="bb"><div class="who">Touriste</div><div class="tx">C'est loin ? <button class="sp" onclick="parla('C\'est loin ?')">▶</button></div><div class="tr">És lluny?</div></div></div>
+        <div class="bw r"><div class="av">👩</div><div class="bb"><div class="who">Passante</div><div class="tx">Non, c'est près. C'est à cinq minutes. <button class="sp" onclick="parla('Non, c\'est près. C\'est à cinq minutes.')">▶</button></div><div class="tr">No, és a prop. És a cinc minuts.</div></div></div>
+        <div class="bw"><div class="av">🧑</div><div class="bb"><div class="who">Touriste</div><div class="tx">Merci beaucoup ! <button class="sp" onclick="parla('Merci beaucoup !')">▶</button></div><div class="tr">Moltes gràcies!</div></div></div>
+      </div>
+    </div>
+    <div id="d5-2" class="lc">
+      <div class="ll">Diàleg complet — dues preguntes</div>
+      <div class="dg">
+        <div class="bw"><div class="av">🧑</div><div class="bb"><div class="who">Touriste</div><div class="tx">Excusez-moi, madame ! Où est la boulangerie ? <button class="sp" onclick="parla('Excusez-moi, madame ! Où est la boulangerie ?')">▶</button></div><div class="tr">Perdoneu, senyora! On és la fleca?</div></div></div>
+        <div class="bw r"><div class="av">👩</div><div class="bb"><div class="who">Passante</div><div class="tx">Allez tout droit, puis tournez à gauche. <button class="sp" onclick="parla('Allez tout droit, puis tournez à gauche.')">▶</button></div><div class="tr">Aneu tot recte, després gireu a l'esquerra.</div></div></div>
+        <div class="bw"><div class="av">🧑</div><div class="bb"><div class="who">Touriste</div><div class="tx">C'est loin ? <button class="sp" onclick="parla('C\'est loin ?')">▶</button></div><div class="tr">És lluny?</div></div></div>
+        <div class="bw r"><div class="av">👩</div><div class="bb"><div class="who">Passante</div><div class="tx">Non, c'est à cinq minutes. <button class="sp" onclick="parla('Non, c\'est à cinq minutes.')">▶</button></div><div class="tr">No, és a cinc minuts.</div></div></div>
+        <div class="bw"><div class="av">🧑</div><div class="bb"><div class="who">Touriste</div><div class="tx">Et la gare, elle est où ? <button class="sp" onclick="parla('Et la gare, elle est où ?')">▶</button></div><div class="tr">I l'estació, on és?</div></div></div>
+        <div class="bw r"><div class="av">👩</div><div class="bb"><div class="who">Passante</div><div class="tx">Tournez à droite. C'est en face de la pharmacie. <button class="sp" onclick="parla('Tournez à droite. C\'est en face de la pharmacie.')">▶</button></div><div class="tr">Gireu a la dreta. Queda enfront de la farmàcia.</div></div></div>
+        <div class="bw"><div class="av">🧑</div><div class="bb"><div class="who">Touriste</div><div class="tx">Merci beaucoup, madame ! <button class="sp" onclick="parla('Merci beaucoup, madame !')">▶</button></div><div class="tr">Moltes gràcies, senyora!</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="be">
+    <div class="bt">✏️ Exercicis</div>
+    <div class="ex">
+      <div class="ext"><span class="exn">1</span> Com es diu "Gireu a l'esquerra"?</div>
+      <div class="ops" id="mc5">
+        <div class="op" onclick="mcC(this,false)">Allez tout droit</div>
+        <div class="op" onclick="mcC(this,true)">Tournez à gauche</div>
+        <div class="op" onclick="mcC(this,false)">Tournez à droite</div>
+        <div class="op" onclick="mcC(this,false)">C'est loin</div>
+      </div>
+      <div class="fb" id="fb-mc5"></div>
+    </div>
+    <hr class="s">
+    <div class="ex">
+      <div class="ext"><span class="exn">2</span> Omple els buits:</div>
+      <div class="fr">— Où est la gare ?<br>— <input class="bi" id="b5a" placeholder="…"> tout droit, puis <input class="bi" id="b5b" placeholder="…"> à droite.<br>C'est en <input class="bi" id="b5c" placeholder="…"> de la pharmacie.</div>
+      <button class="bok" onclick="chkB(['b5a','b5b','b5c'],['allez','tournez','face'],'fb5')">Verificar</button>
+      <button class="brs" onclick="rstB(['b5a','b5b','b5c'],'fb5')">Reiniciar</button>
+      <button class="btn-hint" onclick="toggleHint('hint5')">💡 Pista</button>
+      <div class="wb-hint" id="hint5">Paraules disponibles: <strong>allez · face · tournez</strong></div>
+      <div class="fb" id="fb5"></div>
+    </div>
+    <hr class="s">
+    <div class="ex">
+      <div class="ext"><span class="exn">3</span> Relaciona indicació amb significat:</div>
+      <div class="mg">
+        <div class="mc" id="mL5">
+          <div class="mi" data-id="q1" onclick="mC(this,'m5')">Allez tout droit</div>
+          <div class="mi" data-id="q2" onclick="mC(this,'m5')">Tournez à gauche</div>
+          <div class="mi" data-id="q3" onclick="mC(this,'m5')">C'est loin ?</div>
+          <div class="mi" data-id="q4" onclick="mC(this,'m5')">En face de</div>
+        </div>
+        <div class="mc" id="mR5">
+          <div class="mi" data-id="r3" onclick="mC(this,'m5')">És lluny?</div>
+          <div class="mi" data-id="r1" onclick="mC(this,'m5')">Aneu tot recte</div>
+          <div class="mi" data-id="r4" onclick="mC(this,'m5')">Enfront de</div>
+          <div class="mi" data-id="r2" onclick="mC(this,'m5')">Gireu a l'esquerra</div>
+        </div>
+      </div>
+      <div class="fb" id="fb-m5"></div>
+    </div>
+  </div>
+</div>
+
+
+<div class="sit" id="sit-5">
+  <div class="sh"><div class="sh-em">📚</div><div><h2>Recursos i Gramàtica</h2><p>Alfabet, números, verbs i exercicis d'ampliació.</p></div><span class="bdg" style="background:#ede9fe;color:#5b21b6">Ampliació</span></div>
+
+  <div class="b bs">
+    <div class="bt">🔤 L'alfabet francès – fes clic per veure la pronunciació</div>
+    <div class="sg sg-alpha">
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">A <button class="sp" onclick="parla('A')">▶</button></div><div class="st">[a] · a</div><div class="se">ami</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">B <button class="sp" onclick="parla('B')">▶</button></div><div class="st">[bé] · be</div><div class="se">bonjour</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">C <button class="sp" onclick="parla('C')">▶</button></div><div class="st">[sé] · se</div><div class="se">café</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">D <button class="sp" onclick="parla('D')">▶</button></div><div class="st">[dé] · de</div><div class="se">demain</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">E <button class="sp" onclick="parla('E')">▶</button></div><div class="st">[ö] · ö, neutra</div><div class="se">le</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">F <button class="sp" onclick="parla('F')">▶</button></div><div class="st">[ef] · ef</div><div class="se">France</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">G <button class="sp" onclick="parla('G')">▶</button></div><div class="st">[žé] · che suau</div><div class="se">général</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">H <button class="sp" onclick="parla('H')">▶</button></div><div class="st">[aš] · a-ix (muda!)</div><div class="se">hôtel</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">I <button class="sp" onclick="parla('I')">▶</button></div><div class="st">[i] · i</div><div class="se">ici</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">J <button class="sp" onclick="parla('J')">▶</button></div><div class="st">[ži] · ig</div><div class="se">je</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">K <button class="sp" onclick="parla('K')">▶</button></div><div class="st">[ka] · ka</div><div class="se">kilo</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">L <button class="sp" onclick="parla('L')">▶</button></div><div class="st">[el] · el</div><div class="se">livre</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">M <button class="sp" onclick="parla('M')">▶</button></div><div class="st">[em] · em</div><div class="se">merci</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">N <button class="sp" onclick="parla('N')">▶</button></div><div class="st">[en] · en</div><div class="se">non</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">O <button class="sp" onclick="parla('O')">▶</button></div><div class="st">[o] · o</div><div class="se">ou</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">P <button class="sp" onclick="parla('P')">▶</button></div><div class="st">[pé] · pe</div><div class="se">Paris</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">Q <button class="sp" onclick="parla('Q')">▶</button></div><div class="st">[ky] · ky</div><div class="se">qui</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">R <button class="sp" onclick="parla('R')">▶</button></div><div class="st">[eR] · R gutural!</div><div class="se">rouge</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">S <button class="sp" onclick="parla('S')">▶</button></div><div class="st">[es] · es</div><div class="se">salut</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">T <button class="sp" onclick="parla('T')">▶</button></div><div class="st">[té] · te</div><div class="se">tu</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">U <button class="sp" onclick="parla('U')">▶</button></div><div class="st">[y] · llavis rodons!</div><div class="se">une</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">V <button class="sp" onclick="parla('V')">▶</button></div><div class="st">[vé] · ve</div><div class="se">vous</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">W <button class="sp" onclick="parla('W')">▶</button></div><div class="st">[dubləvé] · doble ve</div><div class="se">wifi</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">X <button class="sp" onclick="parla('X')">▶</button></div><div class="st">[iks] · ics</div><div class="se">taxi</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">Y <button class="sp" onclick="parla('Y')">▶</button></div><div class="st">[igrec] · i grega</div><div class="se">yeux</div></div>
+      <div class="sc" onclick="toggleCard(this)"><div class="sl">Z <button class="sp" onclick="parla('Z')">▶</button></div><div class="st">[zed] · zed</div><div class="se">zéro</div></div>
+    </div>
+    <div class="hint">👆 Fes clic a cada lletra · ▶ per escoltar</div>
+  </div>
+
+  <div class="b bn">
+    <div class="bt">🔢 Números 21–100</div>
+    <table class="ntab">
+      <thead><tr><th>#</th><th>Francès</th><th>Pronunciació</th></tr></thead>
+      <tbody>
+        <tr><td>20</td><td>vingt <button class="sp" onclick="parla('vingt')">▶</button></td><td>[vɛ̃] – la T és muda</td></tr>
+        <tr><td>21</td><td>vingt et un <button class="sp" onclick="parla('vingt et un')">▶</button></td><td>[vɛ̃-te-œ̃]</td></tr>
+        <tr><td>22</td><td>vingt-deux <button class="sp" onclick="parla('vingt-deux')">▶</button></td><td>[vɛ̃-dø]</td></tr>
+        <tr><td>30</td><td>trente <button class="sp" onclick="parla('trente')">▶</button></td><td>[tʁɑ̃t]</td></tr>
+        <tr><td>40</td><td>quarante <button class="sp" onclick="parla('quarante')">▶</button></td><td>[kaʁɑ̃t]</td></tr>
+        <tr><td>50</td><td>cinquante <button class="sp" onclick="parla('cinquante')">▶</button></td><td>[sɛ̃kɑ̃t]</td></tr>
+        <tr><td>60</td><td>soixante <button class="sp" onclick="parla('soixante')">▶</button></td><td>[swasɑ̃t]</td></tr>
+        <tr><td>70</td><td>soixante-dix <button class="sp" onclick="parla('soixante-dix')">▶</button></td><td>[swasɑ̃t-dis] = 60+10!</td></tr>
+        <tr><td>71</td><td>soixante et onze <button class="sp" onclick="parla('soixante et onze')">▶</button></td><td>[swasɑ̃t-e-ɔ̃z]</td></tr>
+        <tr><td>80</td><td>quatre-vingts <button class="sp" onclick="parla('quatre-vingts')">▶</button></td><td>[katʁə-vɛ̃] = 4×20!</td></tr>
+        <tr><td>90</td><td>quatre-vingt-dix <button class="sp" onclick="parla('quatre-vingt-dix')">▶</button></td><td>[katʁə-vɛ̃-dis] = 4×20+10!</td></tr>
+        <tr><td>100</td><td>cent <button class="sp" onclick="parla('cent')">▶</button></td><td>[sɑ̃]</td></tr>
+      </tbody>
+    </table>
+    <div class="hint" style="margin-top:.6rem">💡 Curiositat: el francès bàsicament compta en base 20 a partir del 60!</div>
+  </div>
+
+  <div class="b bd">
+    <div class="bt">📝 Verbs essencials – présent de l'indicatif</div>
+    <div class="vg2">
+      <div class="vcard"><div class="vname">ÊTRE <button class="sp" onclick="parla('être')">▶</button></div><div class="vmean">ser / estar</div><table class="vtab"><tr><td>je</td><td>suis <button class="sp" onclick="parla('je suis')">▶</button></td></tr><tr><td>tu</td><td>es <button class="sp" onclick="parla('tu es')">▶</button></td></tr><tr><td>il / elle</td><td>est <button class="sp" onclick="parla('il est')">▶</button></td></tr><tr><td>nous</td><td>sommes <button class="sp" onclick="parla('nous sommes')">▶</button></td></tr><tr><td>vous</td><td>êtes <button class="sp" onclick="parla('vous êtes')">▶</button></td></tr><tr><td>ils / elles</td><td>sont <button class="sp" onclick="parla('ils sont')">▶</button></td></tr></table></div>
+      <div class="vcard"><div class="vname">AVOIR <button class="sp" onclick="parla('avoir')">▶</button></div><div class="vmean">tenir / haver</div><table class="vtab"><tr><td>j'</td><td>ai <button class="sp" onclick="parla('j'ai')">▶</button></td></tr><tr><td>tu</td><td>as <button class="sp" onclick="parla('tu as')">▶</button></td></tr><tr><td>il / elle</td><td>a <button class="sp" onclick="parla('il a')">▶</button></td></tr><tr><td>nous</td><td>avons <button class="sp" onclick="parla('nous avons')">▶</button></td></tr><tr><td>vous</td><td>avez <button class="sp" onclick="parla('vous avez')">▶</button></td></tr><tr><td>ils / elles</td><td>ont <button class="sp" onclick="parla('ils ont')">▶</button></td></tr></table></div>
+      <div class="vcard"><div class="vname">ALLER <button class="sp" onclick="parla('aller')">▶</button></div><div class="vmean">anar</div><table class="vtab"><tr><td>je</td><td>vais <button class="sp" onclick="parla('je vais')">▶</button></td></tr><tr><td>tu</td><td>vas <button class="sp" onclick="parla('tu vas')">▶</button></td></tr><tr><td>il / elle</td><td>va <button class="sp" onclick="parla('il va')">▶</button></td></tr><tr><td>nous</td><td>allons <button class="sp" onclick="parla('nous allons')">▶</button></td></tr><tr><td>vous</td><td>allez <button class="sp" onclick="parla('vous allez')">▶</button></td></tr><tr><td>ils / elles</td><td>vont <button class="sp" onclick="parla('ils vont')">▶</button></td></tr></table></div>
+      <div class="vcard"><div class="vname">FAIRE <button class="sp" onclick="parla('faire')">▶</button></div><div class="vmean">fer / fer</div><table class="vtab"><tr><td>je</td><td>fais <button class="sp" onclick="parla('je fais')">▶</button></td></tr><tr><td>tu</td><td>fais <button class="sp" onclick="parla('tu fais')">▶</button></td></tr><tr><td>il / elle</td><td>fait <button class="sp" onclick="parla('il fait')">▶</button></td></tr><tr><td>nous</td><td>faisons <button class="sp" onclick="parla('nous faisons')">▶</button></td></tr><tr><td>vous</td><td>faites <button class="sp" onclick="parla('vous faites')">▶</button></td></tr><tr><td>ils / elles</td><td>font <button class="sp" onclick="parla('ils font')">▶</button></td></tr></table></div>
+      <div class="vcard"><div class="vname">VOULOIR <button class="sp" onclick="parla('vouloir')">▶</button></div><div class="vmean">voler / desitjar</div><table class="vtab"><tr><td>je</td><td>veux <button class="sp" onclick="parla('je veux')">▶</button></td></tr><tr><td>tu</td><td>veux <button class="sp" onclick="parla('tu veux')">▶</button></td></tr><tr><td>il / elle</td><td>veut <button class="sp" onclick="parla('il veut')">▶</button></td></tr><tr><td>nous</td><td>voulons <button class="sp" onclick="parla('nous voulons')">▶</button></td></tr><tr><td>vous</td><td>voulez <button class="sp" onclick="parla('vous voulez')">▶</button></td></tr><tr><td>ils / elles</td><td>veulent <button class="sp" onclick="parla('ils veulent')">▶</button></td></tr></table></div>
+      <div class="vcard"><div class="vname">POUVOIR <button class="sp" onclick="parla('pouvoir')">▶</button></div><div class="vmean">poder</div><table class="vtab"><tr><td>je</td><td>peux <button class="sp" onclick="parla('je peux')">▶</button></td></tr><tr><td>tu</td><td>peux <button class="sp" onclick="parla('tu peux')">▶</button></td></tr><tr><td>il / elle</td><td>peut <button class="sp" onclick="parla('il peut')">▶</button></td></tr><tr><td>nous</td><td>pouvons <button class="sp" onclick="parla('nous pouvons')">▶</button></td></tr><tr><td>vous</td><td>pouvez <button class="sp" onclick="parla('vous pouvez')">▶</button></td></tr><tr><td>ils / elles</td><td>peuvent <button class="sp" onclick="parla('ils peuvent')">▶</button></td></tr></table></div>
+    </div>
+  </div>
+
+  <div class="b be">
+    <div class="bt">✏️ Exercicis d'ampliació</div>
+    <div class="ex">
+      <div class="ext"><span class="exn">1</span>Completa el verb <em>être</em> al present</div>
+      <p class="fr">Je <input class="bi" id="ea1" placeholder="??"> français. &nbsp; Tu <input class="bi" id="ea2" placeholder="??"> espagnol. &nbsp; Il <input class="bi" id="ea3" placeholder="??"> à Paris. &nbsp; Nous <input class="bi" id="ea4" placeholder="??"> amis. &nbsp; Vous <input class="bi" id="ea5" placeholder="??"> à l'école. &nbsp; Ils <input class="bi" id="ea6" placeholder="??"> contents.</p>
+      <button class="bok" onclick="chkEx6(['ea1','ea2','ea3','ea4','ea5','ea6'],['suis','es','est','sommes','êtes','sont'],'fba1')">Verificar</button>
+      <button class="brs" onclick="rstEx6(['ea1','ea2','ea3','ea4','ea5','ea6'],'fba1')">Reiniciar</button>
+      <div class="fb" id="fba1"></div>
+    </div>
+    <hr class="s">
+    <div class="ex">
+      <div class="ext"><span class="exn">2</span>Completa el verb <em>avoir</em> al present</div>
+      <p class="fr">J'<input class="bi" id="eb1" placeholder="??"> seize ans. &nbsp; Tu <input class="bi" id="eb2" placeholder="??"> faim ? &nbsp; Elle <input class="bi" id="eb3" placeholder="??"> un chat. &nbsp; Nous <input class="bi" id="eb4" placeholder="??"> cours. &nbsp; Vous <input class="bi" id="eb5" placeholder="??"> soif ? &nbsp; Ils <input class="bi" id="eb6" placeholder="??"> froid.</p>
+      <button class="bok" onclick="chkEx6(['eb1','eb2','eb3','eb4','eb5','eb6'],['ai','as','a','avons','avez','ont'],'fbb1')">Verificar</button>
+      <button class="brs" onclick="rstEx6(['eb1','eb2','eb3','eb4','eb5','eb6'],'fbb1')">Reiniciar</button>
+      <div class="fb" id="fbb1"></div>
+    </div>
+    <hr class="s">
+    <div class="ex">
+      <div class="ext"><span class="exn">3</span>Tria la resposta correcta</div>
+      <div class="ops" id="mc6a">
+        <p style="width:100%;margin:0 0 .4rem;font-size:.9rem">Tu ___ un bon ami. (tenir)</p>
+        <button class="op" onclick="mcEx6(this,true,'fb-mc6a')">as</button>
+        <button class="op" onclick="mcEx6(this,false,'fb-mc6a')">est</button>
+        <button class="op" onclick="mcEx6(this,false,'fb-mc6a')">avons</button>
+      </div>
+      <div class="fb" id="fb-mc6a"></div>
+      <div class="ops" id="mc6b" style="margin-top:.7rem">
+        <p style="width:100%;margin:0 0 .4rem;font-size:.9rem">Nous ___ à Lyon. (ser/estar)</p>
+        <button class="op" onclick="mcEx6(this,false,'fb-mc6b')">ont</button>
+        <button class="op" onclick="mcEx6(this,true,'fb-mc6b')">sommes</button>
+        <button class="op" onclick="mcEx6(this,false,'fb-mc6b')">suis</button>
+      </div>
+      <div class="fb" id="fb-mc6b"></div>
+      <div class="ops" id="mc6c" style="margin-top:.7rem">
+        <p style="width:100%;margin:0 0 .4rem;font-size:.9rem">Ils ___ au café. (anar)</p>
+        <button class="op" onclick="mcEx6(this,false,'fb-mc6c')">allons</button>
+        <button class="op" onclick="mcEx6(this,false,'fb-mc6c')">allez</button>
+        <button class="op" onclick="mcEx6(this,true,'fb-mc6c')">vont</button>
+      </div>
+      <div class="fb" id="fb-mc6c"></div>
+    </div>
+  </div>
+
+  <div class="b" style="background:#f0f9ff;border-left:4px solid #38bdf8;border-radius:.95rem;padding:1.1rem 1.4rem;margin-bottom:1.1rem;box-shadow:var(--sh)">
+    <div class="bt" style="color:#0369a1">🔗 Recursos en línia gratuïts</div>
+    <a class="rlink" href="https://www.tv5monde.com/cms/chaine-francophone/apprendre-le-francais.html" target="_blank"><span class="ri">📺</span><span><span class="rt">TV5 Monde – Apprendre le français</span><span class="rd">Exercicis interactius per nivell, àudio i vídeo autèntics.</span></span></a>
+    <a class="rlink" href="https://www.duolingo.com/course/fr/ca/Aprèn-Francès" target="_blank"><span class="ri">🦜</span><span><span class="rt">Duolingo – Curs de francès</span><span class="rd">Pràctica diària gamificada, gratuïta i en català.</span></span></a>
+    <a class="rlink" href="https://conjugaison.bescherelle.com" target="_blank"><span class="ri">📖</span><span><span class="rt">Bescherelle – Conjugueur</span><span class="rd">Conjugació de qualsevol verb francès en tots els temps.</span></span></a>
+    <a class="rlink" href="https://www.podcastfrancaisfacile.com" target="_blank"><span class="ri">🎧</span><span><span class="rt">Podcast Français Facile</span><span class="rd">Escoltar francès real a ritme lent, amb transcripció.</span></span></a>
+    <a class="rlink" href="https://www.languageguide.org/french/" target="_blank"><span class="ri">🖼️</span><span><span class="rt">Language Guide – Vocabulari visual</span><span class="rd">Imatges interactives amb àudio per aprendre vocabulari temàtic.</span></span></a>
+  </div>
+
+</div>
+</main>
+<footer style="text-align:center;padding:1.8rem;color:#9ca3af;font-size:.8rem">🇫🇷 <strong style="color:#6b7280">Le Français – Des zéro !</strong> · Nivell A1 · Adreçat a estudiants de tots els nivells educatius que comencen el francès</footer>
+
+<script>
+// ── Veu francesa (Web Speech API) ──
+let frVoice = null;
+function loadVoices(){
+  const all = speechSynthesis.getVoices();
+  frVoice = all.find(v=>v.lang==='fr-FR'&&/neural|natural/i.test(v.name))
+           ||all.find(v=>v.lang==='fr-FR')
+           ||all.find(v=>v.lang.startsWith('fr'));
+  const w=document.getElementById('voice-warn');
+  if(w) w.style.display=frVoice?'none':'flex';
+}
+speechSynthesis.onvoiceschanged=loadVoices;
+window.addEventListener('load',loadVoices);
+
+function parla(text){
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='fr-FR'; u.rate=0.78; u.pitch=1;
+  if(frVoice) u.voice=frVoice;
+  speechSynthesis.speak(u);
+}
+
+// ── Progrés ──
+const PROG={
+  unlocked:[true,false,false,false,false],
+  scores:[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]]
+};
+const SIT_NAMES=['Se présenter',"À l'école",'Ma famille','Au café','En ville'];
+const MC_SIT   ={mc1:0,mc2:1,mc3:2,mc4:3,mc5:4};
+const FILL_SIT ={b1a:0,b2a:1,b3a:2,b4a:3,b5a:4};
+const MATCH_TOT={m1:3,m2:4,m3:4,m5:4};
+const MATCH_SIT={m1:0,m2:1,m3:2,m5:4};
+const DRAG_SIT ={dz4:3};
+
+function recordScore(sit,ex,got,total){
+  const prev=PROG.scores[sit][ex];
+  if(prev===null||got>prev.got) PROG.scores[sit][ex]={got,total};
+  checkCompletion(sit); updateNav();
+}
+function checkCompletion(sit){
+  if(PROG.scores[sit].every(s=>s!==null)&&sit<4&&!PROG.unlocked[sit+1]){
+    PROG.unlocked[sit+1]=true; updateNav(); showUnlockMsg(sit+1);
+  }
+}
+function showUnlockMsg(sit){
+  const m=document.createElement('div');
+  m.style.cssText='position:fixed;bottom:2rem;left:50%;transform:translate(-50%,20px);background:#1d4ed8;color:#fff;padding:.75rem 1.8rem;border-radius:2rem;font-weight:700;font-size:1rem;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.3);animation:slideUp .4s ease forwards';
+  m.textContent='🔓 Desblocat: '+SIT_NAMES[sit]+'!';
+  document.body.appendChild(m); setTimeout(()=>m.remove(),3500);
+}
+function updateNav(){
+  document.querySelectorAll('#nav button').forEach((btn,i)=>{
+    if(i>=5)return;
+    const lk=!PROG.unlocked[i];
+    btn.innerHTML=(lk?'🔒 ':'')+(i+1)+'. '+SIT_NAMES[i];
+    btn.style.opacity=lk?'.5':'1';
+    btn.title=lk?'Completa la situació anterior per desblocar':'';
+  });
+  for(let i=0;i<5;i++){
+    const ov=document.getElementById('lock-'+i);
+    if(ov) ov.style.display=PROG.unlocked[i]?'none':'flex';
+  }
+}
+
+// ── Navegació ──
+function showSit(n){
+  if(n<5&&!PROG.unlocked[n]){
+    const ov=document.getElementById('lock-'+n);
+    if(ov){ov.style.animation='none';requestAnimationFrame(()=>{ov.style.animation='shake .4s';});}
+    return;
+  }
+  document.querySelectorAll('.sit').forEach((s,i)=>s.classList.toggle('active',i===n));
+  document.querySelectorAll('#nav button').forEach((b,i)=>b.classList.toggle('active',i===n));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── Capes ──
+function showL(grp,n,btn){
+  for(let i=0;i<4;i++){const c=document.getElementById(grp+'-'+i);if(c)c.classList.toggle('active',i===n);}
+  if(btn){const tabs=btn.closest('.ltabs');if(tabs)tabs.querySelectorAll('.lt').forEach((t,i)=>t.classList.toggle('active',i===n));}
+}
+
+// ── Desplegables (cards) ──
+function toggleCard(el){
+  const open=el.classList.toggle('open');
+  el.querySelectorAll('.st,.se,.vca,.np,.cp,.cca').forEach(function(c){
+    c.style.display=open?'block':'none';
+  });
+}
+
+// ── Pista ──
+function toggleHint(id){
+  const el=document.getElementById(id);
+  if(el) el.classList.toggle('visible');
+}
+
+// ── Opció múltiple ──
+function mcC(el,correct){
+  const grp=el.closest('.ops');
+  if(grp.querySelector('.ok'))return;
+  const fb=document.getElementById('fb-'+grp.id);
+  const sit=MC_SIT[grp.id]??0;
+  if(correct){
+    el.classList.add('ok'); fb.textContent='Correcte!'; fb.className='fb ok';
+    recordScore(sit,0,1,1);
+  } else {
+    el.classList.add('ko'); fb.textContent='Torna-ho a provar!'; fb.className='fb ko';
+    setTimeout(()=>el.classList.remove('ko'),1100);
+    recordScore(sit,0,0,1);
+  }
+}
+
+// ── Omple els buits ──
+function norm(s){return s.trim().toLowerCase().replace(/[éèê]/g,'e').replace(/[àâ]/g,'a').replace(/[îï]/g,'i').replace(/[ôò]/g,'o').replace(/[ùûü]/g,'u').replace(/ç/g,'c').replace(/[\u2018\u2019\u0027]/g,"'");}
+function chkB(ids,ans,fbId){
+  let ok=0;
+  ids.forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(norm(el.value)===norm(ans[i])){el.classList.add('ok');el.classList.remove('ko');ok++;}
+    else{el.classList.add('ko');el.classList.remove('ok');}
+  });
+  const fb=document.getElementById(fbId);
+  fb.textContent=ok===ids.length?'Perfecte! '+ok+'/'+ids.length+'!':''+ok+'/'+ids.length+' correctes.';
+  fb.className=ok===ids.length?'fb ok':'fb ko';
+  recordScore(FILL_SIT[ids[0]]??0,1,ok,ids.length);
+}
+function rstB(ids,fbId){
+  ids.forEach(id=>{const e=document.getElementById(id);e.value='';e.classList.remove('ok','ko');});
+  document.getElementById(fbId).textContent='';document.getElementById(fbId).className='fb';
+}
+
+// ── Relaciona ──
+const MP={m1:{q1:'r1',q2:'r2',q3:'r3'},m2:{q1:'r1',q2:'r2',q3:'r3',q4:'r4'},m3:{q1:'r1',q2:'r2',q3:'r3',q4:'r4'},m5:{q1:'r1',q2:'r2',q3:'r3',q4:'r4'}};
+const MS={};
+function mC(el,gId){
+  if(el.classList.contains('mok'))return;
+  if(!MS[gId])MS[gId]={sel:null,score:0};
+  const s=MS[gId],id=el.dataset.id,isL=id.startsWith('q');
+  if(!s.sel){
+    document.querySelectorAll('#mL'+gId.slice(1)+' .mi,#mR'+gId.slice(1)+' .mi').forEach(i=>{if(i.dataset.id.startsWith(isL?'q':'r'))i.classList.remove('sel');});
+    el.classList.add('sel');s.sel=el;
+  } else {
+    const prev=s.sel,pId=prev.dataset.id,pL=pId.startsWith('q');
+    if(pL===isL){
+      document.querySelectorAll('#mL'+gId.slice(1)+' .mi,#mR'+gId.slice(1)+' .mi').forEach(i=>i.classList.remove('sel'));
+      el.classList.add('sel');s.sel=el;return;
+    }
+    const qId=pL?pId:id,rId=pL?id:pId,ok=MP[gId][qId]===rId;
+    const fb=document.getElementById('fb-'+gId),tot=MATCH_TOT[gId]??3,sit=MATCH_SIT[gId]??0;
+    if(ok){
+      prev.classList.remove('sel');prev.classList.add('mok');el.classList.add('mok');s.score++;
+      fb.textContent=s.score===tot?'Perfecte! Totes les parelles!':'Parella correcta! ('+s.score+'/'+tot+')';
+      fb.className='fb ok'; recordScore(sit,2,s.score,tot);
+    } else {
+      prev.classList.add('mko');el.classList.add('mko');
+      fb.textContent='No coincideix. Torna-ho a provar!';fb.className='fb ko';
+      setTimeout(()=>{prev.classList.remove('sel','mko');el.classList.remove('sel','mko');},900);
+      recordScore(sit,2,0,tot);
+    }
+    s.sel=null;
+  }
+}
+
+// ── Arrossega ──
+let dragEl=null;
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('.di').forEach(d=>{
+    d.addEventListener('dragstart',()=>{dragEl=d;});
+    d.addEventListener('dragend',()=>{});
+  });
+  document.querySelectorAll('.dz').forEach(z=>{
+    z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over');});
+    z.addEventListener('dragleave',()=>z.classList.remove('over'));
+    z.addEventListener('drop',e=>{
+      e.preventDefault();z.classList.remove('over');
+      if(!dragEl)return;
+      const w=dragEl.dataset.w;
+      if([...z.querySelectorAll('.dch')].map(c=>c.dataset.w).includes(w))return;
+      dragEl.classList.add('used');
+      const ph=z.querySelector('span[id$="-ph"]');if(ph)ph.remove();
+      const chip=document.createElement('div');
+      chip.className='dch';chip.dataset.w=w;chip.textContent=w;
+      chip.onclick=()=>{chip.remove();document.querySelectorAll('.di').forEach(d=>{if(d.dataset.w===w)d.classList.remove('used');});};
+      z.appendChild(chip);dragEl=null;
+    });
+  });
+  initLocks(); updateNav();
+});
+function chkDrag(zId,fbId,correct){
+  const chips=[...document.getElementById(zId).querySelectorAll('.dch')].map(c=>c.dataset.w);
+  const fb=document.getElementById(fbId);
+  if(chips.length<correct.length){fb.textContent='Afegeix totes les paraules!';fb.className='fb ko';return;}
+  const ok=chips.every((w,i)=>norm(w)===norm(correct[i]));
+  fb.textContent=ok?"Perfecte! La frase és correcta!":"L'ordre no és correcte. Fes clic a les paraules per treure-les.";
+  fb.className=ok?'fb ok':'fb ko';
+  recordScore(DRAG_SIT[zId]??3,2,ok?1:0,1);
+}
+function rstDrag(pId,zId,phId){
+  document.getElementById(zId).innerHTML='<span style="color:#9ca3af;font-size:.85rem" id="'+phId+'">Arrossega les paraules aquí en ordre...</span>';
+  document.getElementById(pId).querySelectorAll('.di').forEach(d=>d.classList.remove('used'));
+  const fb=document.getElementById('fb-'+zId);if(fb){fb.textContent='';fb.className='fb';}
+}
+
+// ── Exercicis ampliació (sense PROG) ──
+function chkEx6(ids,ans,fbId){
+  let ok=0;
+  ids.forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(norm(el.value)===norm(ans[i])){el.classList.add('ok');el.classList.remove('ko');ok++;}
+    else{el.classList.add('ko');el.classList.remove('ok');}
+  });
+  const fb=document.getElementById(fbId);
+  fb.textContent=ok===ids.length?'Perfecte! '+ok+'/'+ids.length+'!':ok+'/'+ids.length+' correctes.';
+  fb.className=ok===ids.length?'fb ok':'fb ko';
+}
+function rstEx6(ids,fbId){
+  ids.forEach(id=>{const e=document.getElementById(id);e.value='';e.classList.remove('ok','ko');});
+  const fb=document.getElementById(fbId);fb.textContent='';fb.className='fb';
+}
+function mcEx6(el,correct,fbId){
+  const grp=el.closest('.ops');
+  if(grp.querySelector('.ok'))return;
+  const fb=document.getElementById(fbId);
+  if(correct){el.classList.add('ok');fb.textContent='Correcte!';fb.className='fb ok';}
+  else{el.classList.add('ko');fb.textContent='Torna-ho a provar!';fb.className='fb ko';setTimeout(()=>el.classList.remove('ko'),1100);}
+}
+
+// ── Bloquejos ──
+function initLocks(){
+  for(let i=0;i<5;i++){
+    const sit=document.getElementById('sit-'+i);if(!sit)continue;
+    sit.style.position='relative';
+    const ov=document.createElement('div');
+    ov.id='lock-'+i;ov.className='lock-ov';
+    ov.style.display=PROG.unlocked[i]?'none':'flex';
+    ov.innerHTML='<div class="lock-box"><div style="font-size:3.5rem">🔒</div><div style="font-size:1.1rem;font-weight:800;margin:.6rem 0;color:#374151">Contingut bloquejat</div><div style="font-size:.88rem;color:#6b7280">Completa tots els exercicis de la situació anterior per desblocar aquesta.</div></div>';
+    sit.appendChild(ov);
+  }
+}
+
+// ── PDF ──
+function generarPDF(){
+  if(typeof window.jspdf==='undefined'){alert("La biblioteca PDF s'esta carregant. Torna a provar.");return;}
+  const nom=document.getElementById('nom-alumne').value.trim()||'Alumne/a';
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const blau=[29,78,216],blanc=[255,255,255],gr=[55,65,81],verd=[21,128,61],vermell=[153,27,27],grisCl=[243,244,246];
+  doc.setFillColor(...blau);doc.rect(0,0,210,30,'F');
+  doc.setTextColor(...blanc);doc.setFont('helvetica','bold');doc.setFontSize(16);
+  doc.text('LE FRANCAIS - DES ZERO !',105,12,{align:'center'});
+  doc.setFont('helvetica','normal');doc.setFontSize(9);
+  doc.text("Informe d'activitats - Nivell A1 - Secundaria",105,21,{align:'center'});
+  doc.setTextColor(...gr);doc.setFontSize(10);doc.setFont('helvetica','bold');
+  doc.text('Alumne/a:',15,40);doc.setFont('helvetica','normal');doc.text(nom,42,40);
+  doc.text('Data:',140,40);doc.text(new Date().toLocaleDateString('ca-ES'),155,40);
+  doc.setDrawColor(...blau);doc.setLineWidth(.4);doc.line(15,44,195,44);
+  const EX=['Op. multiple','Omple buits','Relaciona/Ordena'];
+  const files=[];let totGot=0,totMax=0;
+  for(let s=0;s<5;s++){
+    const fila=[SIT_NAMES[s]];let sGot=0,sMax=0,bloq=!PROG.unlocked[s];
+    for(let e=0;e<3;e++){
+      const sc=PROG.scores[s][e];
+      if(bloq){fila.push('-');}
+      else if(!sc){fila.push('pendent');}
+      else{const p=sc.total>0?Math.round(sc.got/sc.total*100):0;fila.push((p>=60?'OK ':'XX ')+sc.got+'/'+sc.total);sGot+=sc.got;sMax+=sc.total;}
+    }
+    if(!bloq&&sMax>0){const p=Math.round(sGot/sMax*100);fila.push(sGot+'/'+sMax+' ('+p+'%)');totGot+=sGot;totMax+=sMax;}
+    else fila.push(bloq?'bloq.':'-');
+    files.push(fila);
+  }
+  doc.autoTable({startY:50,head:[['Situacio',...EX,'Total']],body:files,
+    styles:{fontSize:8.5,cellPadding:2.8,textColor:gr},
+    headStyles:{fillColor:blau,textColor:blanc,fontStyle:'bold',fontSize:8.5},
+    columnStyles:{0:{cellWidth:50,fontStyle:'bold'},1:{cellWidth:33,halign:'center'},2:{cellWidth:33,halign:'center'},3:{cellWidth:33,halign:'center'},4:{cellWidth:26,halign:'center',fontStyle:'bold'}},
+    alternateRowStyles:{fillColor:grisCl},margin:{left:15,right:15}
+  });
+  const y=doc.lastAutoTable.finalY+10;
+  if(totMax>0){
+    const p=Math.round(totGot/totMax*100);
+    const q=p>=90?'Excel.lent':p>=75?'Notable':p>=60?'Be':"Cal repassar";
+    doc.setFillColor(...(p>=60?[220,252,231]:[254,226,226]));
+    doc.roundedRect(15,y,180,16,2,2,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(11);
+    doc.setTextColor(...(p>=60?verd:vermell));
+    doc.text('Total: '+totGot+'/'+totMax+' ('+p+'%) - '+q,105,y+10,{align:'center'});
+  } else {
+    doc.setFont('helvetica','italic');doc.setFontSize(9);doc.setTextColor(150,150,150);
+    doc.text("Encara no s'ha completat cap exercici.",105,y+8,{align:'center'});
+  }
+  doc.setTextColor(180,180,180);doc.setFontSize(7.5);doc.setFont('helvetica','normal');
+  doc.text('Le Francais - Des zero ! - A1 Secundaria',105,287,{align:'center'});
+  doc.save('frances_'+nom.replace(/\s+/g,'_')+'_informe.pdf');
+}
+</script>
+</body>
+</html>
